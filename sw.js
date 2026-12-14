@@ -1,4 +1,4 @@
-const CACHE = 'agrovida-v10.0.0';
+const CACHE = 'agrovida-v10.0.3';
 const base = self.registration.scope;
 const app = new URL('index.html', base).href;
 const cdns = new Set(['cdnjs.cloudflare.com','cdn.jsdelivr.net','cdn.sheetjs.com','www.gstatic.com','fonts.googleapis.com','fonts.gstatic.com']);
