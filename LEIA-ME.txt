@@ -1,0 +1,35 @@
+AGROVIDA+ — V10.0.7 — VISUAL SOFT
+
+Nova interface: menu claro, cartões arredondados, controles em cápsula,
+sombras suaves e acabamento mais limpo. Mantém a lógica da versão anterior,
+sem alterar Firebase, dados, atalhos ou fluxo de vendas. Sem novas bibliotecas.
+
+1. Faça backup antes de atualizar.
+2. Extraia o ZIP e publique index.html, manifest.json, sw.js e a pasta
+   pwa-icons no mesmo repositório/pasta do GitHub Pages onde o AgroVida+
+   já está publicado. Mantenha logo.png e a pasta icons existentes.
+3. Abra o mesmo endereço HTTPS no Chrome ou Microsoft Edge do Windows.
+   Aguarde a atualização e recarregue a página, se necessário.
+4. Clique em "Instalar no Windows" no menu lateral ou Configurações.
+   Confirme a instalação do navegador. O app terá janela e ícone próprios
+   e poderá ser aberto pelo menu Iniciar. Fixe na barra de tarefas se quiser.
+5. Se o navegador não apresentar o diálogo automático, use as instruções
+   do próprio botão para instalar pelo menu do Chrome/Edge.
+6. Se estiver abrindo index.html como arquivo local (file://), informe
+   o endereço HTTPS publicado na janela de instalação. Não é possível
+   instalar um PWA diretamente de file://.
+
+A versão mantém a integração Firebase, os recursos existentes, os registros
+e a correção de crédito para parceiros. O ícone AV+ foi incluído em uma
+pasta própria para não substituir o logo da loja. O ID do PWA permanece
+o mesmo. Não é um instalador EXE; é o aplicativo Web instalado pelo
+navegador. Conexão com internet é necessária para operações do Firebase.
+
+CORREÇÃO DO GERENCIADOR DE SENHAS
+Os campos de senha foram retirados das telas ocultas e são criados apenas
+quando a proteção local é solicitada ou ao alterar a senha. Ao fechar,
+são removidos da página. Nenhuma senha fica preenchida nas configurações.
+O navegador pode oferecer salvar senha quando uma senha real é digitada;
+se não quiser qualquer oferta para o AgroVida+, selecione Nunca nesse aviso.
+O navegador controla essa preferência, não o sistema.
+A senha local existente e as configurações do Firebase foram preservadas.

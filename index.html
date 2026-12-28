@@ -11,8 +11,8 @@
 <meta name="apple-mobile-web-app-title" content="AgroVida+">
 <meta name="application-name" content="AgroVida+">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="pwa-icons/agrovida-192.png">
+<link rel="apple-touch-icon" href="pwa-icons/agrovida-192.png">
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js">
@@ -784,6 +784,311 @@ body,#mainContent{background-color:#edf3ef;background-image:linear-gradient(145d
 @media(prefers-reduced-motion:reduce){#saleEntryCard button,.av-quick-menu>summary,.btn-primary,.btn-secondary,.btn-expense,#dockFinish{transition:none!important;transform:none!important}}
 @media print{body,#mainContent{background:white!important;background-image:none!important}.card,.pro-panel,.summary-stat-card,.pro-metric,#saleEntryCard{box-shadow:none!important}.av-quick-menu{display:none!important}}
 
+
+/* Acesso à instalação no desktop, sem alterar o fluxo comercial. */
+.pwa-sidebar-install{display:flex;align-items:center;justify-content:center;gap:10px;flex-shrink:0;margin:10px 8px 12px;padding:11px 12px;border:1px solid #d8e8d8;border-radius:10px;background:#e5f3e8;color:#24563f;font-size:13px;font-weight:750;min-height:44px;cursor:pointer;box-shadow:0 3px 6px #0001}
+.pwa-sidebar-install:hover{background:#f5fff5}.pwa-sidebar-install:disabled{opacity:.65;cursor:wait}
+.pwa-sidebar-install[hidden],#pwaInstallDialog [hidden]{display:none!important}
+.btn-install:disabled{opacity:.65;cursor:wait}
+.pwa-install-dialog{margin:auto;width:min(520px,calc(100% - 24px));max-height:calc(100dvh - 36px);overflow:auto;box-sizing:border-box;border:1px solid #d6e5db;border-radius:18px;padding:0;background:#fff;color:#213e30;box-shadow:0 24px 70px #0e332850}
+.pwa-install-dialog:not([open]){display:none}.pwa-install-dialog::backdrop{background:#102d23aa}
+.pwa-dialog-head{display:flex;gap:12px;align-items:center;padding:20px 20px 16px;background:#f3f8f4;border-bottom:1px solid #dce8de}
+.pwa-dialog-head img{border-radius:12px;flex:none}.pwa-dialog-head h2{font-size:20px;font-weight:800;margin:0}.pwa-dialog-head p{margin:3px 0 0;color:#597064;font-size:12px}
+.pwa-dialog-close{margin-left:auto;background:#fff;border:1px solid #dce8de;border-radius:9px;width:34px;height:34px;flex:none;font-size:24px;cursor:pointer;color:#315542;line-height:1}
+.pwa-dialog-body{padding:18px 20px;font-size:13px;line-height:1.55;display:grid;gap:12px}.pwa-dialog-body p{margin:0 0 10px}.pwa-dialog-body form{display:grid;gap:8px;margin:14px 0}.pwa-dialog-body label{font-weight:700}
+.pwa-browser-guide{display:flex;align-items:flex-start;gap:10px;padding:12px;border:1px solid #e0e9e2;border-radius:10px;margin:9px 0}.pwa-browser-guide>i{font-size:22px;color:#24563f;margin-top:4px}.pwa-browser-guide p{margin:4px 0 0}.pwa-browser-guide b{font-size:14px}
+.pwa-install-note{background:#eff8ef;border:1px solid #cfe4d3;border-radius:10px;padding:12px;margin:12px 0}.pwa-dialog-footer{display:flex;justify-content:flex-end;gap:8px;padding:12px 20px;border-top:1px solid #e1e9e3}
+@media(max-width:768px){.pwa-sidebar-install{margin:10px 12px 18px}.pwa-dialog-head,.pwa-dialog-body{padding:16px}.pwa-dialog-head h2{font-size:18px}}
+@media print{.pwa-sidebar-install,.pwa-install-dialog{display:none!important}}
+</style>
+<style id="agrovida-soft">
+/* AgroVida+ — Soft | identidade própria, interface leve e arredondada.
+   Somente apresentação: não altera funcionamento, dados ou atalhos. */
+:root {
+  --paper:#f4f6f5; --bg:#f4f6f5; --ink:#202d28; --muted:#61716a;
+  --primary:#237453; --primary-dark:#18563d; --primary-light:#379467;
+  --forest:#173e30; --line:#e5ebe7; --av-radius:26px;
+  --av-depth-shadow:0 2px 5px #183e2b05,0 12px 36px #183e2b09;
+  --av-edge:#e5ebe7; --av-raised:0 2px 8px #143d3009;
+}
+@media screen {
+  html {color-scheme:light}
+  body,#mainContent {
+    color:var(--ink);
+    background-color:var(--paper);
+    background-image:radial-gradient(ellipse at 95% 0%,#e7f1ea 0%,transparent 55%);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  #mainContent {scrollbar-gutter:stable}
+  /* Navegação clara, com a cor da loja nas áreas ativas. */
+  #sidebar {
+    background:linear-gradient(165deg,#fbfdfb 0%,#edf3ef 100%);
+    border-right:1px solid #e0e9e3; color:#213e32;
+    box-shadow:3px 0 26px #25433207;
+  }
+  #sidebar .logo-container {
+    margin:18px 14px 5px; padding:13px 11px; min-height:79px; gap:8px;
+    background:#ffffffbd; border:1px solid #ffffff; border-radius:22px;
+    box-shadow:0 5px 18px #2c583409;
+  }
+  #sidebar .logo-img {max-height:72px}
+  #sidebar #altLogo {font-weight:730; font-size:25px;letter-spacing:-1.3px;color:#245740}
+  #sidebar #altLogo span {color:#398860}
+  #sidebar .menu-customize,#drawerClose {
+    border:0; border-radius:50px;background:#eaf0ec;color:#42614f;
+    box-shadow:none;
+  }
+  #sidebar #connectionStatus {
+    margin:7px 19px 0; padding:5px 8px; border:0;
+    background:transparent;color:#466650;font-weight:600;font-size:12px;
+    letter-spacing:.01em;border-radius:999px;
+  }
+  #sidebar #connectionStatus span {background:#32975f;box-shadow:0 0 0 3px #d5eadb;animation:none}
+  #sidebar #connectionStatus.bg-red-500 {background:#fce7e5;color:#9a3f3a}
+  #sidebar #connectionStatus.bg-red-500 span {background:#c7554c;box-shadow:0 0 0 3px #f8cfca}
+  #sidebarNav {padding:10px 12px 16px; margin-top:5px;scrollbar-color:#c6d8cc transparent}
+  #sidebarNav>button {
+    background:transparent;color:#41594c;min-height:49px;
+    border:1px solid transparent;border-radius:16px;padding:8px 10px;
+    margin-bottom:3px;gap:10px;box-shadow:none;
+  }
+  #sidebarNav>button>i {
+    width:33px;height:33px;flex:0 0 33px;border-radius:12px;
+    color:#426753;background:#e7efe9;box-shadow:none;opacity:1;
+  }
+  #sidebarNav>button span.font-bold {font-size:14px;font-weight:660}
+  #sidebarNav>button span.text-xs {font-size:11px;color:#687b70}
+  #sidebarNav>button:hover {color:#204834;background:#e4eee7;transform:none}
+  #sidebarNav>button.active-tab {
+    color:#155136;background:linear-gradient(135deg,#d9eee0,#cfebda);
+    border-color:transparent;box-shadow:0 3px 12px #1d63330a;
+  }
+  #sidebarNav>button.active-tab>i {
+    color:#fff;background:#287b53;box-shadow:0 3px 7px #1b63362a;
+  }
+  #sidebarNav>button.active-tab span.text-xs {color:#3b6a4d}
+  #sidebarNav>button.active-tab::after {right:9px;background:#2c895b;box-shadow:none}
+  #sidebarNav>button:focus-visible {outline:2px solid #237453;outline-offset:2px}
+  #sidebar .menu-version {color:#61766a;border-color:#dbe5de}
+  .pwa-sidebar-install {
+    margin:8px 15px 15px;border:0;border-radius:999px;background:#dceee2;
+    color:#205c3f;box-shadow:none;
+  }
+  .pwa-sidebar-install:hover {background:#cde6d5}
+  /* Cabeçalho e ferramentas. */
+  .pro-bar {border:0;margin-bottom:20px;padding-bottom:4px}
+  .av-eyebrow {display:none}
+  .pro-bar h1 {
+    font-size:clamp(26px,2.75vw,39px);font-weight:730;letter-spacing:-.045em;
+    color:#203e30;text-shadow:none;margin:0;
+  }
+  .pro-bar #proDate {font-size:13px;color:#62756a;margin-top:5px}
+  .pro-tools .pro-button,.av-quick-menu>summary.pro-button {
+    background:#fff;color:#345b45;border:1px solid #e5ece7;
+    border-radius:999px;box-shadow:0 3px 11px #173d2809;
+    min-height:44px;padding:9px 16px;
+  }
+  .av-quick-menu[open]>summary.pro-button {background:#e2ede5;box-shadow:none;transform:none}
+  .av-quick-dropdown,.ex-menu {
+    background:#fff;border:1px solid #e1eae4;border-radius:20px;
+    box-shadow:0 16px 50px #193b2920;padding:7px;
+  }
+  .av-quick-dropdown button,.ex-menu button {border-radius:13px}
+  /* Superfícies com profundidade suave e sem bordas grossas. */
+  .card,.card:hover,.pro-panel,.summary-stat-card,.pro-metric {
+    background:#fff;border:1px solid #e6ece7;border-radius:26px;
+    box-shadow:var(--av-depth-shadow)!important;
+  }
+  .card .card {
+    border-radius:19px;background:#f7f9f7;border-color:#e7ede8;box-shadow:none!important;
+  }
+  .card>.border-b {border-color:#edf1ee!important}
+  .card h2,.card h3,.pro-panel h2 {letter-spacing:-.025em}
+  .card>div:first-child>h2 {font-weight:690}
+  #saleEntryCard,#saleEntryCard:has(#transactionTypeExpense.active) {
+    border:1px solid #e5ece7!important;border-radius:28px;box-shadow:var(--av-depth-shadow)!important
+  }
+  #saleEntryCard>.border-b {
+    padding:18px 24px;background:#fff;border-radius:28px 28px 0 0;
+    border-bottom:1px solid #edf1ee!important;
+  }
+  #saleEntryCard h2 {font-size:21px;font-weight:720;color:#233e31}
+  .av-section-caption {color:#6b7c72}
+  #saleEntryCard>.p-4 {padding:22px 24px}
+  #saleEntryCard .seg,.seg {
+    border:0;border-radius:999px;background:#edf2ef;box-shadow:none;padding:4px;gap:3px;
+  }
+  #saleEntryCard .seg .type-filter-btn,.seg .type-filter-btn {
+    border:0;border-radius:999px;background:transparent;color:#53675b;
+    box-shadow:none;min-height:39px;padding:8px 16px;
+  }
+  #saleEntryCard .seg .type-filter-btn.active,.seg .type-filter-btn.active {
+    border:0;background:#fff;color:#1f6746;box-shadow:0 2px 7px #23453117;
+  }
+  #saleEntryCard #transactionTypeExpense.active {background:#fff;color:#a73735!important;box-shadow:0 2px 7px #23453117}
+  /* Campos suaves: sem efeito de botão afundado. */
+  .input-field,#saleEntryCard .input-field,#saleEntryCard .ux-entry-grid .input-field {
+    background:#f8faf8;border:1px solid #dce6de;border-radius:16px;
+    color:#233c30;box-shadow:none;
+  }
+  .input-field::placeholder,#saleEntryCard .input-field::placeholder {color:#738279}
+  .input-field:focus,#saleEntryCard .input-field:focus,#saleEntryCard .ux-entry-grid .input-field:focus {
+    background:#fff;border-color:#5b9b73;outline:0;box-shadow:0 0 0 3px #3a926323
+  }
+  .input-field:disabled,#saleEntryCard .input-field:disabled {background:#edf1ee;color:#64766b}
+  #saleEntryCard .ux-entry-grid label,#saleEntryCard .ux-label {color:#3c5145;font-weight:650}
+  #saleEntryCard #value {background:#eef6f0;border-color:#d6e6da;color:#205d40;box-shadow:none}
+  #saleEntryCard #saleCatBox,#expenseCatBox {
+    background:#f5f8f6;border:0;border-radius:21px;box-shadow:none;padding:13px 15px;
+  }
+  #saleCatChips.pending {background:#fff6e4;border:1px dashed #d7b46a;border-radius:16px;padding:9px}
+  .sale-cat-hint {color:#855b26}
+  .type-filter-btn,.cat-chip,#quickPayments .type-filter-btn,.pos-toolbar button,
+  #saleEntryCard #saleCatChips .cat-chip,#expenseCatChips .cat-chip {
+    border-radius:999px;border:1px solid #e0e8e2;background:#fff;
+    color:#41584a;box-shadow:none;font-weight:600;
+  }
+  .type-filter-btn.active,.cat-chip.on-g,#saleEntryCard #saleCatChips .cat-chip.on-g,
+  #quickPayments .type-filter-btn.active,#expFilterChips .cat-chip.on {
+    border:1px solid #c3e3ce;background:#deefe3;color:#195d3c;box-shadow:none;
+  }
+  .type-filter-btn.expense.active,.cat-chip.on,#expenseCatChips .cat-chip.on {
+    background:#fce9e7;color:#a03931;border-color:#efc6c2;box-shadow:none;
+  }
+  #quickPayments .type-filter-btn {min-height:43px;min-width:94px;padding:8px 14px}
+  .type-filter-btn.sm,#focusSalesBtn {border-radius:999px}
+  #saleEntryCard .fiado-cta {
+    background:#dff2e5!important;color:#205b3d!important;border:1px solid #c2e3cc!important;
+    border-radius:999px;box-shadow:0 3px 10px #27774a0d;
+  }
+  #saleEntryCard .fiado-cta:hover {background:#cee9d7!important;color:#174e33!important}
+  .btn-primary,.btn-secondary,.btn-expense,.btn-profit,.btn-xml,.btn-finalize,.pro-button,
+  #saleEntryCard .ux-entry-actions>.btn-primary,#saleEntryCard .ux-entry-actions>.btn-expense,
+  #saleEntryCard #addTransactionBtn,#dockFinish,.btn-install {
+    border-radius:999px;letter-spacing:-.01em;text-shadow:none;
+  }
+  .btn-primary,.pro-button.primary,#saleEntryCard .ux-entry-actions>.btn-primary,#dockFinish:not(:disabled) {
+    background:linear-gradient(145deg,#348961,#226c4b);border:1px solid transparent;color:#fff;
+    box-shadow:0 4px 12px #1d6f4022!important;text-shadow:none;
+  }
+  .btn-secondary {
+    background:#f1f5f2;color:#345642;border:1px solid #e0e8e3;box-shadow:none!important;
+  }
+  .btn-expense,#saleEntryCard .ux-entry-actions>.btn-expense,body:has(#transactionTypeExpense.active) #dockFinish:not(:disabled) {
+    background:linear-gradient(145deg,#c65551,#a63835);border:1px solid transparent;
+    box-shadow:0 4px 12px #ad3c3520!important;text-shadow:none;
+  }
+  .btn-primary:disabled,.btn-expense:disabled,#dockFinish:disabled,#saleEntryCard .ux-entry-actions>button:disabled {
+    background:#e8ede9;border:1px solid #e0e7e2;color:#66756b;box-shadow:none!important;
+  }
+  .ux-shortcut {border-radius:999px;border-color:#ffffff53;padding:2px 7px}
+  .ux-details,.cart-tools,.entry-foot {border-color:#edf1ee}
+  .ux-details summary,.cart-tools summary {color:#4c6756}
+  .ux-cart-card {border:1px solid #e5ece6;border-radius:18px;box-shadow:none}
+  #cartTotalDisplay,.pos-status {border-radius:999px}
+  /* Caixa com gradiente discreto, números em destaque. */
+  #avCashCard>.border-b {padding:16px 20px}
+  #avCashCard>.grid {gap:15px;padding:16px}
+  #avCashCard .av-cash-total {
+    background:radial-gradient(ellipse at 90% -25%,#60ad7970,transparent 65%),linear-gradient(145deg,#286d50,#174432)!important;
+    border:1px solid #ffffff12;border-radius:23px!important;padding:21px!important;
+    box-shadow:0 9px 20px #19442c20;
+  }
+  #avCashCard .av-cash-total h3 {font-size:clamp(27px,3vw,39px);font-weight:720;text-shadow:none}
+  #avCashCard .av-cash-total p {text-transform:none;font-size:13px;letter-spacing:0;font-weight:550;color:#deeee3}
+  #cxSaldo {background:#ffffff25;box-shadow:none}
+  #cxSaldo.neg {background:#ffd2cd;color:#7a2724}
+  #cxPayBreak>span,#avMovCard .av-mov-stat {border-radius:999px}
+  #avCashCard [id^=cxP-] {
+    border-radius:999px;background:#f5f7f5;border:1px solid #e5ebe6;box-shadow:none;
+    color:#546b5d;
+  }
+  #avCashCard [id^=cxP-].bg-green-600 {background:#dcefe2;border-color:#cde8d6;color:#205d3f;box-shadow:none}
+  #avCashCard .cx-more>summary {color:#405f4d}
+  .pro-metric:first-child {
+    background:linear-gradient(140deg,#317957,#1f503c);border-color:transparent;
+    box-shadow:0 7px 20px #214e3620!important;
+  }
+  /* Tabelas, relatório, modais e sugestões seguem o mesmo acabamento. */
+  .table-responsive {border-radius:0 0 23px 23px}
+  .table-responsive.ux-cart-table {border-radius:17px}
+  .table-responsive thead th,.pro-table thead th {
+    background:#f4f7f5!important;color:#526b5b;border-bottom:1px solid #e5ebe6;
+    font-weight:650;letter-spacing:.015em;
+  }
+  .table-responsive td,.pro-table td {border-bottom-color:#edf1ee}
+  .table-responsive table tr:nth-child(even) td {background:#fafbf9}
+  .table-responsive table .expense-row:nth-child(even) td {background:#fdf1ef}
+  .table-responsive tbody tr:hover td {background:#f0f6f1}
+  .product-card {border-radius:21px;border-color:#e1eae2}
+  .product-card:hover {transform:none;box-shadow:0 5px 14px #173e2710}
+  .pro-dialog,.modal-content,.rc-box,#accessDialog,.pwa-install-dialog {
+    border:1px solid #e4ebe6;border-radius:27px;box-shadow:0 22px 70px #17372b30;
+  }
+  .pwa-dialog-head {background:#f1f6f2}
+  .pwa-dialog-close {border-radius:50%;background:#edf3ef;border:0}
+  .pwa-browser-guide,.pwa-install-note {border-radius:17px}
+  .search-suggestions,#descSuggestions {
+    border:1px solid #dce6df;border-radius:20px;box-shadow:0 14px 40px #183e2b1b;
+  }
+  #descSuggestions .product-option[aria-selected=true] {background:#e8f4eb}
+  .notification {border-radius:18px;box-shadow:0 8px 25px #223c2e23}
+  /* Dock flutuante: vidro leve, sem depender de desfoque de GPU. */
+  #actionDock {
+    border-radius:26px;background:rgba(255,255,255,.97);border:1px solid #fff;
+    box-shadow:0 8px 38px #1a443225,0 1px 3px #183e2b09;padding:12px 20px
+  }
+  #actionDock .ux-label {font-weight:650;letter-spacing:.05em}
+  #dockTotal {font-size:29px;font-weight:740;color:#206545;letter-spacing:-.045em}
+  #dockNote {color:#6a786e}
+  body:has(#transactionTypeExpense.active) #actionDock {border-color:#f3ddd9}
+  body:has(#transactionTypeExpense.active) #dockTotal {color:#a73735}
+  .mobile-bottom-nav {background:#fcfdfc;border-color:#e4ebe5;box-shadow:0 -4px 20px #173e2b0c}
+  #mobileBottomNav button.active {background:#dceee2;color:#175b3a;box-shadow:none;border-radius:16px}
+  #saleEntryCard button:not(:disabled):active,.av-quick-menu>summary:active,
+  .btn-primary:not(:disabled):active,.btn-secondary:not(:disabled):active,
+  .btn-expense:not(:disabled):active,#dockFinish:not(:disabled):active {transform:scale(.985);box-shadow:none!important}
+  @media(hover:hover) and (pointer:fine) {
+    #saleEntryCard .fiado-cta:hover,.av-quick-menu:not([open])>summary:hover,
+    #saleEntryCard .ux-entry-actions>button:not(:disabled):hover,#dockFinish:not(:disabled):hover {transform:none;filter:brightness(1.035)}
+    .type-filter-btn:not(:disabled):not(.active):hover,.cat-chip:not(.on):not(.on-g):hover {background:#f0f6f1;border-color:#caddcf}
+  }
+  @media(min-width:769px) {
+    #mainContent {padding-top:29px!important}
+    #actionDock {bottom:18px}
+  }
+  @media(max-width:768px) {
+    #mainContent {scrollbar-gutter:auto}
+    #sidebar {box-shadow:10px 0 36px #143e2c20;border-radius:0 26px 26px 0}
+    #sidebar .logo-container {margin:14px 12px 5px;padding:12px}
+    .pro-bar {padding:4px 0 5px;margin-bottom:16px}
+    .pro-bar h1 {font-size:clamp(21px,5.7vw,27px)}
+    .card,.card:hover,.pro-panel,.summary-stat-card,.pro-metric {border-radius:22px;box-shadow:0 3px 14px #183e2b09!important}
+    #saleEntryCard,#saleEntryCard:has(#transactionTypeExpense.active) {border-radius:24px}
+    #saleEntryCard>.border-b {padding:14px;border-radius:24px 24px 0 0}
+    #saleEntryCard>.p-4 {padding:15px}
+    #saleEntryCard .ux-entry-grid .input-field {border-radius:14px;font-size:17px}
+    #saleEntryCard #saleCatBox,#expenseCatBox {padding:11px;border-radius:18px}
+    #saleEntryCard #saleCatChips .cat-chip,#expenseCatChips .cat-chip {padding:8px 10px;min-height:40px}
+    #quickPayments .type-filter-btn {min-width:0}
+    #avCashCard>.grid {padding:13px}
+    #avCashCard .av-cash-total {border-radius:20px!important;padding:17px!important}
+    #actionDock {border-radius:23px;padding:10px 13px}
+    #dockTotal {font-size:23px}
+    #dockFinish {border-radius:999px}
+    .mobile-bottom-nav {border-radius:21px 21px 0 0}
+    .input-field {font-size:max(16px,1em)}
+  }
+  @media(max-width:370px) {
+    #dockTotal {font-size:19px}
+    #saleEntryCard>.border-b>.flex .fiado-cta {font-size:12px;padding:7px 9px}
+  }
+}
+@media(prefers-reduced-motion:reduce) {
+  #saleEntryCard button,.av-quick-menu>summary,.btn-primary,.btn-secondary,.btn-expense,#dockFinish {transition:none!important;transform:none!important}
+}
+
 </style>
 </head>
 <body class="flex flex-col md:flex-row">
@@ -792,8 +1097,8 @@ body,#mainContent{background-color:#edf3ef;background-image:linear-gradient(145d
 <div id="pwa-install-banner" class="hidden fixed z-50 card p-3 flex items-start gap-3" style="bottom: 20px; right: 20px; max-width: 380px;">
   <img id="pwa-banner-icon" class="pwa-icon" alt="AgroVida+" src="">
   <div class="flex-1 min-w-0">
-    <p class="font-bold text-gray-800 text-sm">📱 Instalar AgroVida+</p>
-    <p class="text-xs text-gray-500 mt-0.5 leading-snug">Adicione à tela inicial e acesse como um app de verdade — tela cheia, ícone próprio, sem barra de navegador.</p>
+    <p class="font-bold text-gray-800 text-sm" id="pwaBannerTitle">Instalar AgroVida+</p>
+    <p class="text-xs text-gray-500 mt-0.5 leading-snug">Use o AgroVida+ em uma janela própria, com ícone e acesso rápido, sem a barra de endereço do navegador.</p>
     <div class="flex gap-2 mt-2 flex-wrap">
       <button onclick="pwaInstall()" class="btn-install text-xs py-1.5 px-3" style="min-height:34px;border-radius:8px;padding:6px 14px;font-size:12px"><i class="fas fa-download mr-1"></i> Instalar agora</button>
       <button onclick="pwaDismissBanner()" class="text-xs text-gray-500 py-1.5 px-2 hover:text-gray-700" style="background:none;border:none">Agora não</button>
@@ -809,9 +1114,35 @@ body,#mainContent{background-color:#edf3ef;background-image:linear-gradient(145d
 </button>
 
 <dialog id="accessDialog" aria-labelledby="accessTitle"><div class="access-brand">AgroVida<span>+</span></div>
-<form id="accessForm"><h2 id="accessTitle">Acessar o sistema</h2>
-<label>Senha da loja<input class="input-field" id="accessPassword" type="password" autocomplete="current-password" required autofocus></label>
+<form id="accessForm" autocomplete="off"><h2 id="accessTitle">Acessar o sistema</h2>
+<label for="accessPassword">Senha da loja<span id="accessPasswordSlot"></span></label>
 <p id="accessError" role="alert"></p><button class="btn-primary" type="submit">Entrar</button></form></dialog>
+<dialog id="pwaInstallDialog" class="pwa-install-dialog" aria-labelledby="pwaDialogTitle">
+  <header class="pwa-dialog-head"><img src="pwa-icons/agrovida-192.png" alt="" width="54" height="54"><div><h2 id="pwaDialogTitle">Instalar AgroVida+</h2><p id="pwaDialogSubtitle">Use como aplicativo</p></div><button type="button" class="pwa-dialog-close" onclick="pwaCloseHelp()" aria-label="Fechar">×</button></header>
+  <div class="pwa-dialog-body">
+    <div id="pwaHelpLocal" hidden>
+      <p>Você abriu o arquivo HTML diretamente no computador. Para instalar o PWA, abra a versão publicada do AgroVida+ em HTTPS.</p>
+      <form id="pwaPublishedForm" onsubmit="pwaOpenPublished(event)">
+        <label for="pwaPublishedUrl">Endereço do seu AgroVida+ (GitHub Pages, por exemplo)</label>
+        <input type="url" id="pwaPublishedUrl" class="input-field" placeholder="https://seu-site..." required autocomplete="url">
+        <p id="pwaPublishedError" role="alert" class="text-xs text-red-600"></p>
+        <button type="submit" class="btn-primary w-full">Abrir versão publicada</button>
+      </form>
+      <p class="text-xs text-gray-500">Depois de abrir, clique novamente em Instalar. Não são enviados dados nem senhas ao endereço informado.</p>
+    </div>
+    <div id="pwaHelpWindows" hidden>
+      <p>O navegador ainda não liberou a instalação automática. Você pode instalar diretamente pelo menu:</p>
+      <div class="pwa-browser-guide"><i class="fab fa-chrome" aria-hidden="true"></i><div><b>Google Chrome</b><p>Menu ⋮ → Transmitir, salvar e compartilhar → Instalar esta página como um app. Se houver ícone de instalação na barra de endereço, também pode clicar nele.</p></div></div>
+      <div class="pwa-browser-guide"><i class="fab fa-edge" aria-hidden="true"></i><div><b>Microsoft Edge</b><p>Menu ⋯ → Mais ferramentas → Aplicativos → Instalar este site como um aplicativo.</p></div></div>
+      <div class="pwa-install-note">Após instalar, procure <b>AgroVida+</b> no menu Iniciar. Você também pode fixá-lo na barra de tarefas ou criar um atalho na área de trabalho pelas opções do navegador.</div>
+      <p class="text-xs text-gray-500">Abra em uma janela normal de Chrome ou Edge, não anônima, e aguarde o carregamento. Se já estiver instalado, procure pelo ícone no Windows.</p>
+    </div>
+    <div id="pwaHelpIOS" hidden><p>No Safari, toque em Compartilhar → Adicionar à Tela de Início → Adicionar. Se aparecer a opção de abrir como app, mantenha-a ativada.</p></div>
+    <div id="pwaHelpMobile" hidden><p>No Chrome para Android, abra o menu ⋮, escolha Instalar aplicativo ou Adicionar à tela inicial e confirme. Se estiver em um navegador interno de outro aplicativo, abra o endereço diretamente no Chrome.</p></div>
+    <div id="pwaHelpInstalled" hidden><p>O AgroVida+ está instalado. Abra pelo ícone do aplicativo. No Windows, use o menu Iniciar e fixe na barra de tarefas se desejar.</p><div class="pwa-install-note">O aplicativo usa o mesmo banco de dados. Para acessar dados atualizados e registrar movimentações, mantenha a internet conectada.</div></div>
+  </div>
+  <footer class="pwa-dialog-footer"><button type="button" id="pwaDialogInstall" class="btn-primary" onclick="pwaInstall()" hidden>Instalar agora</button><button type="button" class="btn-secondary" onclick="pwaCloseHelp()">Fechar</button></footer>
+</dialog>
 <!-- SIDEBAR -->
 <aside class="sidebar w-full md:w-64 flex-shrink-0 md:h-screen flex flex-col" id="sidebar">
   <div class="logo-container flex items-center justify-between">
@@ -829,6 +1160,7 @@ body,#mainContent{background-color:#edf3ef;background-image:linear-gradient(145d
   </div>
   <!-- Nav dinâmica — ordem controlada pelo usuário -->
   <nav class="mt-3 flex-1 overflow-y-auto" id="sidebarNav" aria-label="Áreas do sistema"></nav>
+  <button type="button" id="pwaSidebarInstall" class="pwa-sidebar-install" data-pwa-install onclick="pwaInstall()" title="Instalar AgroVida+ neste dispositivo"><i class="fas fa-download" aria-hidden="true"></i><span id="pwaSidebarLabel">Instalar aplicativo</span></button>
   
 </aside>
 
@@ -847,12 +1179,12 @@ body,#mainContent{background-color:#edf3ef;background-image:linear-gradient(145d
 <dialog id="receiptDetail" class="pro-dialog" aria-labelledby="receiptTitle">
 <div class="pro-row"><h2 id="receiptTitle">Recebimentos do período</h2><button class="pro-button" autofocus onclick="this.closest('dialog').close()">Fechar</button></div>
 <p id="receiptPeriod" class="pro-sub"></p>
-<div class="pro-filters"><label>Buscar lançamento<input id="receiptQuery" class="input-field" type="search" placeholder="Produto ou cliente"></label><label>Origem<select id="receiptSource" class="input-field"><option value="">Todas</option><option>Venda paga</option><option>Recebimento de fiado</option><option>Recebimento manual</option></select></label><label>Pagamento<select id="receiptMethod" class="input-field"></select></label></div>
+<div class="pro-filters"><label>Buscar lançamento<input id="receiptQuery" class="input-field" type="search" placeholder="Produto ou cliente" autocomplete="off"></label><label>Origem<select id="receiptSource" class="input-field"><option value="">Todas</option><option>Venda paga</option><option>Recebimento de fiado</option><option>Recebimento manual</option></select></label><label>Pagamento<select id="receiptMethod" class="input-field"></select></label></div>
 <div class="pro-row"><span>Recebido no filtro</span><strong id="receiptAmount"></strong></div>
 <ul id="receiptList"></ul><div class="pro-row"><button class="pro-button" id="receiptPrev">Anterior</button><span id="receiptCount" role="status"></span><button class="pro-button" id="receiptNext">Próxima</button></div>
 </dialog>
 <dialog id="proSearch" class="pro-dialog" aria-labelledby="proSearchTitle"><div class="pro-row"><h2 id="proSearchTitle">O que você precisa?</h2><button class="pro-button" onclick="document.getElementById('proSearch').close()" aria-label="Fechar busca">×</button></div><input id="proSearchInput" class="input-field" placeholder="Produto, código ou área do sistema…" aria-label="Buscar produto ou área" autocomplete="off" oninput="Pro.search(this.value)"><div id="proSearchResults"></div><p class="pro-sub">↑ ↓ para navegar · Enter para selecionar · Esc para fechar</p></dialog>
-<dialog id="proCalculator" class="pro-dialog" aria-labelledby="proCalcTitle"><div class="pro-row"><h2 id="proCalcTitle">Formação de preço</h2><button class="pro-button" onclick="document.getElementById('proCalculator').close()" aria-label="Fechar calculadora">×</button></div><p class="pro-sub">Simule margem sobre a venda, considerando custo unitário, taxas e despesas variáveis. Não altera o cadastro.</p><div class="pro-filters"><label>Custo (R$)<input id="proCost" class="input-field" inputmode="decimal" placeholder="0,00" oninput="Pro.calculate()"></label><label>Taxas e despesas (%)<input id="proFees" class="input-field" type="number" min="0" max="99" value="0" step="0.1" oninput="Pro.calculate()"></label><label>Margem desejada (%)<input id="proMargin" class="input-field" type="number" min="0" max="99" value="25" step="0.1" oninput="Pro.calculate()"></label></div><div id="proCalcResult" aria-live="polite" style="margin-top:20px"></div></dialog>
+<dialog id="proCalculator" class="pro-dialog" aria-labelledby="proCalcTitle"><div class="pro-row"><h2 id="proCalcTitle">Formação de preço</h2><button class="pro-button" onclick="document.getElementById('proCalculator').close()" aria-label="Fechar calculadora">×</button></div><p class="pro-sub">Simule margem sobre a venda, considerando custo unitário, taxas e despesas variáveis. Não altera o cadastro.</p><div class="pro-filters"><label>Custo (R$)<input id="proCost" class="input-field" inputmode="decimal" placeholder="0,00" oninput="Pro.calculate()" autocomplete="off"></label><label>Taxas e despesas (%)<input id="proFees" class="input-field" type="number" min="0" max="99" value="0" step="0.1" oninput="Pro.calculate()" autocomplete="off"></label><label>Margem desejada (%)<input id="proMargin" class="input-field" type="number" min="0" max="99" value="25" step="0.1" oninput="Pro.calculate()" autocomplete="off"></label></div><div id="proCalcResult" aria-live="polite" style="margin-top:20px"></div></dialog>
 <dialog id="proHelp" class="pro-dialog pro-help" aria-labelledby="proHelpTitle"><div class="pro-row"><h2 id="proHelpTitle">Guia rápido · AgroVida+</h2><button class="pro-button" onclick="document.getElementById('proHelp').close()" aria-label="Fechar guia">×</button></div><details open><summary>Atenda mais rápido</summary><p>Busque por nome ou código. A busca ignora acentos. Enter avança pelos campos; F2 volta ao produto; F4 coloca o atendimento em espera; F8 ou Ctrl+Enter inicia a finalização. Ctrl+K busca produtos e áreas do sistema. A finalização de fiado mantém a seleção do cliente.</p></details><details><summary>Separe as duas empresas</summary><p>No cadastro de cada produto, escolha Agrovida ou Agrovida +. A empresa fica registrada nos novos itens vendidos no balcão. Vendas antigas e lançamentos sem identificação aparecem separados como “Sem identificação”. O filtro de empresa não separa recebimentos, despesas ou saldos de clientes, que continuam consolidados.</p></details><details><summary>Entenda as análises</summary><p>Recebimento de fiado não é nova venda. O painel compara períodos de igual duração; a margem considera somente itens com custo registrado no momento da venda. Dados antigos sem custo ficam fora da margem. Dias sem vendas entram na média diária. No fiado, os indicadores de clientes excluem parceiros. A consulta inclui cadastros antigos sem data de criação. Débitos positivos antigos sem tipo são reconhecidos nos atrasos. O estoque é referência de cadastro: esta versão não faz baixa automática nas vendas.</p></details><details><summary>Conexão, rascunhos e backup</summary><p>O carrinho é preservado neste navegador. Uma venda só é concluída com confirmação da gravação. Se ficar pendente, use a recuperação existente antes de repetir o lançamento. Em Configurações, exporte o backup completo. Não limpe os dados do navegador com atendimentos pendentes.</p></details><details><summary>Acesso e instalação</summary><p>Use este HTML no mesmo endereço do sistema anterior para manter os rascunhos vinculados ao caminho. Os dois projetos Firebase originais foram mantidos. A senha local é apenas bloqueio de tela; a proteção dos dados depende das regras dos projetos Firebase. Não há emissão fiscal neste arquivo.</p></details><details><summary>O que mudou nesta versão</summary><p>Visual renovado, busca unificada, catálogo paginado, identificação de empresas, simulador de preços, comparação de vendas, cobertura de custos históricos, prioridades de cadastro, indicadores de carteira e exportação da análise. Os controles de caixa, fiado, XML, relatórios e recuperação existentes foram preservados.</p></details></dialog>
 
   <!-- ══════════════════════════════════
@@ -877,7 +1209,7 @@ body,#mainContent{background-color:#edf3ef;background-image:linear-gradient(145d
 
 <div class="ux-entry-grid">
  <div class="ux-product"><label for="desc" id="transactionLabel">Produto ou descrição</label><div class="relative"><input type="text" id="desc" class="input-field" placeholder="Busque, leia o código ou digite o produto" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="descSuggestions" aria-expanded="false"><div id="descSuggestions" class="search-suggestions hidden" role="listbox"></div></div></div>
- <div id="qtdFieldWrapper" class="ux-quantity"><label for="itemQty">Quantidade</label><input type="number" id="itemQty" class="input-field" value="1" min="0.001" step="0.001" inputmode="decimal"></div>
+ <div id="qtdFieldWrapper" class="ux-quantity"><label for="itemQty">Quantidade</label><input type="number" id="itemQty" class="input-field" value="1" min="0.001" step="0.001" inputmode="decimal" autocomplete="off"></div>
  <div class="ux-value"><label id="saleValueLabel" for="value">Valor unitário (R$)</label><input type="text" id="value" class="input-field" placeholder="0,00" inputmode="decimal" autocomplete="off"><small>Ex.: 15 ou 15,50</small></div>
 </div>
 <div id="expenseCatBox" class="hidden mt-3"><span class="ux-label">Categoria da saída</span><div id="expenseCatChips" class="cat-chips mt-1"></div></div>
@@ -888,7 +1220,7 @@ body,#mainContent{background-color:#edf3ef;background-image:linear-gradient(145d
 <div id="entryCategoryAdvice" class="text-sm text-amber-800 mt-2" role="status"></div><details id="entryDetails" class="ux-details"><summary>Mais opções <span id="categorySummary"></span></summary><div class="ux-options"><label>Categoria<select id="category" class="input-field"></select></label><div id="quickTools"><label><input type="checkbox" id="quickTotalMode" onchange="updateQuickPreview()"> Lançar pelo valor total (quantidade 1)</label><p class="text-xs text-gray-500 mt-2">F2 busca · F4 pausa · F8/F9 concluem</p><p id="readChip" class="text-xs mt-2"></p></div></div></details>
 
 <div id="expenseShortcutArea" class="hidden mt-3"><p class="text-xs text-gray-500 mb-2">Despesas frequentes</p><div id="expenseShortcuts" class="flex flex-wrap gap-2"></div></div>
-<div id="changeArea" class="hidden mt-3 p-3 bg-green-50 rounded-lg"><label class="text-xs font-bold text-gray-600" for="cashTendered">Valor entregue em dinheiro (opcional)</label><div class="flex items-center gap-3 mt-1"><input id="cashTendered" class="input-field" style="max-width:180px" inputmode="decimal" placeholder="0,00" oninput="renderCashChange()"><strong id="cashChangeResult" class="text-agro-green" aria-live="polite"></strong></div><p class="text-xs text-gray-500 mt-1">Calculado sobre os itens em dinheiro do carrinho.</p></div>
+<div id="changeArea" class="hidden mt-3 p-3 bg-green-50 rounded-lg"><label class="text-xs font-bold text-gray-600" for="cashTendered">Valor entregue em dinheiro (opcional)</label><div class="flex items-center gap-3 mt-1"><input id="cashTendered" class="input-field" style="max-width:180px" inputmode="decimal" placeholder="0,00" oninput="renderCashChange()" autocomplete="off"><strong id="cashChangeResult" class="text-agro-green" aria-live="polite"></strong></div><p class="text-xs text-gray-500 mt-1">Calculado sobre os itens em dinheiro do carrinho.</p></div>
 <!-- Total em tempo real (venda) -->
         <div id="itemTotalPreview" class="hidden mt-2 text-right text-sm text-gray-500">
           Subtotal: <span id="itemTotalValue" class="font-bold text-agro-green">R$ 0,00</span>
@@ -1194,8 +1526,8 @@ body,#mainContent{background-color:#edf3ef;background-image:linear-gradient(145d
       <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
         <div><label class="block text-xs font-bold text-gray-500 uppercase mb-1">Filtrar Mês</label><input type="month" id="expenseFilterMonth" class="input-field" onchange="filterExpenses()"></div>
         <div><label class="block text-xs font-bold text-gray-500 uppercase mb-1">Categoria</label><select id="expenseFilterCategory" class="input-field" onchange="filterExpenses()"><option value="">Todas</option></select></div>
-        <div><label class="block text-xs font-bold text-gray-500 uppercase mb-1">Valor Mínimo</label><input type="number" step="0.01" id="expenseFilterMin" class="input-field" placeholder="0,00" onchange="filterExpenses()"></div>
-        <div><label class="block text-xs font-bold text-gray-500 uppercase mb-1">Valor Máximo</label><input type="number" step="0.01" id="expenseFilterMax" class="input-field" placeholder="9999,99" onchange="filterExpenses()"></div>
+        <div><label class="block text-xs font-bold text-gray-500 uppercase mb-1">Valor Mínimo</label><input type="number" step="0.01" id="expenseFilterMin" class="input-field" placeholder="0,00" onchange="filterExpenses()" autocomplete="off"></div>
+        <div><label class="block text-xs font-bold text-gray-500 uppercase mb-1">Valor Máximo</label><input type="number" step="0.01" id="expenseFilterMax" class="input-field" placeholder="9999,99" onchange="filterExpenses()" autocomplete="off"></div>
       </div>
     </div>
     <div id="expFilterChips" class="cat-chips mb-4"></div>
@@ -1242,8 +1574,8 @@ body,#mainContent{background-color:#edf3ef;background-image:linear-gradient(145d
       <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
         <div><label class="block text-xs font-bold text-gray-500 uppercase mb-1">Categoria</label><select id="filterCategory" class="input-field" onchange="searchProducts()"><option value="">Todas</option></select></div>
         <div><label class="block text-xs font-bold text-gray-500 uppercase mb-1">Unidade</label><select id="filterUnit" class="input-field" onchange="searchProducts()"><option value="">Todas</option><option>Kg</option><option>Un</option><option>Pacote</option><option>Cx</option></select></div>
-        <div><label class="block text-xs font-bold text-gray-500 uppercase mb-1">Preço Mín.</label><input type="number" step="0.01" id="filterPriceMin" class="input-field" placeholder="0,00" onchange="searchProducts()"></div>
-        <div><label class="block text-xs font-bold text-gray-500 uppercase mb-1">Preço Máx.</label><input type="number" step="0.01" id="filterPriceMax" class="input-field" placeholder="9999,99" onchange="searchProducts()"></div>
+        <div><label class="block text-xs font-bold text-gray-500 uppercase mb-1">Preço Mín.</label><input type="number" step="0.01" id="filterPriceMin" class="input-field" placeholder="0,00" onchange="searchProducts()" autocomplete="off"></div>
+        <div><label class="block text-xs font-bold text-gray-500 uppercase mb-1">Preço Máx.</label><input type="number" step="0.01" id="filterPriceMax" class="input-field" placeholder="9999,99" onchange="searchProducts()" autocomplete="off"></div>
       </div>
     </div>
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="productsGrid"></div>
@@ -1333,7 +1665,7 @@ body,#mainContent{background-color:#edf3ef;background-image:linear-gradient(145d
           <p class="text-sm text-green-600 italic" id="fDetalheApelido"></p>
         </div>
         <div class="text-right">
-          <p class="text-xs text-gray-500">Saldo</p>
+          <p class="text-xs text-gray-500" id="fDetalheSaldoLabel">Saldo</p>
           <p class="text-xl font-bold" id="fDetalheSaldo">R$ 0,00</p>
           <span class="text-xs bg-gray-800 text-yellow-400 px-2 py-1 rounded font-bold" id="fDetalheNota">Nota #--</span>
         </div>
@@ -1353,18 +1685,18 @@ body,#mainContent{background-color:#edf3ef;background-image:linear-gradient(145d
         <div class="space-y-4">
           <div class="card p-4">
             <h4 class="font-bold text-gray-700 mb-3 text-sm"><i class="fas fa-cart-plus mr-2 text-green-600"></i>Nova Venda</h4>
-            <input type="text"   id="fAddDesc" list="fiadoProductNames" onchange="suggestFiadoProduct()" class="input-field mb-2" placeholder="Produto/Serviço" style="padding:10px;font-size:14px">
+            <input type="text"   id="fAddDesc" list="fiadoProductNames" onchange="suggestFiadoProduct()" class="input-field mb-2" placeholder="Produto/Serviço" style="padding:10px;font-size:14px" autocomplete="off">
             <datalist id="fiadoProductNames"></datalist><div class="flex gap-2 mb-2">
-              <input type="number" id="fAddQtd"  class="input-field" value="1" min="0.01" step="0.01" style="padding:10px;font-size:14px">
-              <input type="number" id="fAddVal"  class="input-field" placeholder="R$ Unit." min="0" step="0.01" style="padding:10px;font-size:14px">
+              <input type="number" id="fAddQtd"  class="input-field" value="1" min="0.01" step="0.01" style="padding:10px;font-size:14px" autocomplete="off">
+              <input type="number" id="fAddVal"  class="input-field" placeholder="R$ Unit." min="0" step="0.01" style="padding:10px;font-size:14px" autocomplete="off">
             </div>
-            <label class="text-xs">Categoria do produto<select id="fAddCategory" class="input-field mb-2"></select></label><input type="number" id="fAddDesc2" class="input-field mb-2" placeholder="Desconto (R$)" min="0" step="0.01" style="padding:10px;font-size:14px">
+            <label class="text-xs">Categoria do produto<select id="fAddCategory" class="input-field mb-2"></select></label><input type="number" id="fAddDesc2" class="input-field mb-2" placeholder="Desconto (R$)" min="0" step="0.01" style="padding:10px;font-size:14px" autocomplete="off">
             <button onclick="Fiado.addItem()" class="btn-primary w-full text-sm"><i class="fas fa-plus-circle mr-1"></i> Lançar Venda</button>
           </div>
           <div class="card p-4">
             <h4 class="font-bold text-gray-700 mb-3 text-sm"><i class="fas fa-hand-holding-usd mr-2 text-green-600"></i>Receber Pagamento</h4>
             <label class="text-xs text-gray-600" for="fPayMethod">Recebido em</label><select id="fPayMethod" class="input-field mb-2"><option value="">Escolha o pagamento</option><option>Dinheiro</option><option>Pix</option><option>Débito</option><option>Crédito</option></select>
-            <input type="number" id="fPayVal" class="input-field mb-2" placeholder="Valor (R$)" min="0" step="0.01" style="padding:10px;font-size:14px">
+            <input type="number" id="fPayVal" class="input-field mb-2" placeholder="Valor (R$)" min="0.01" step="0.01" oninput="Fiado.previewPayment()" style="padding:10px;font-size:14px" autocomplete="off"><p id="fPayPreview" class="text-xs text-gray-600 mb-3" aria-live="polite"></p>
             <button onclick="Fiado.addPayment()" class="w-full text-sm font-bold text-white rounded-lg py-3" style="background:linear-gradient(135deg,#10b981,#059669)"><i class="fas fa-check-circle mr-1"></i> Registrar Pagamento</button>
           </div>
           <div class="card p-4">
@@ -1395,12 +1727,12 @@ body,#mainContent{background-color:#edf3ef;background-image:linear-gradient(145d
       <div class="card p-6">
         <input type="hidden" id="fFormId">
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div><label class="block text-xs font-bold text-gray-500 uppercase mb-1">Nome Completo *</label><input type="text" id="fFormNome" class="input-field"></div>
-          <div><label class="block text-xs font-bold text-gray-500 uppercase mb-1">Apelido</label><input type="text" id="fFormApelido" class="input-field"></div>
-          <div><label class="block text-xs font-bold text-gray-500 uppercase mb-1">CPF</label><input type="text" id="fFormCPF" class="input-field" placeholder="000.000.000-00" oninput="Fiado.mascaraCPF(this)"></div>
-          <div><label class="block text-xs font-bold text-gray-500 uppercase mb-1">Telefone</label><input type="tel" id="fFormTel" class="input-field" placeholder="(00) 00000-0000" oninput="Fiado.mascaraTel(this)"></div>
-          <div><label class="block text-xs font-bold text-gray-500 uppercase mb-1">Cidade</label><input type="text" id="fFormCidade" class="input-field"></div>
-          <div><label class="block text-xs font-bold text-gray-500 uppercase mb-1">Endereço</label><input type="text" id="fFormEnd" class="input-field"></div>
+          <div><label class="block text-xs font-bold text-gray-500 uppercase mb-1">Nome Completo *</label><input type="text" id="fFormNome" class="input-field" autocomplete="off"></div>
+          <div><label class="block text-xs font-bold text-gray-500 uppercase mb-1">Apelido</label><input type="text" id="fFormApelido" class="input-field" autocomplete="off"></div>
+          <div><label class="block text-xs font-bold text-gray-500 uppercase mb-1">CPF</label><input type="text" id="fFormCPF" class="input-field" placeholder="000.000.000-00" oninput="Fiado.mascaraCPF(this)" autocomplete="off"></div>
+          <div><label class="block text-xs font-bold text-gray-500 uppercase mb-1">Telefone</label><input type="tel" id="fFormTel" class="input-field" placeholder="(00) 00000-0000" oninput="Fiado.mascaraTel(this)" autocomplete="off"></div>
+          <div><label class="block text-xs font-bold text-gray-500 uppercase mb-1">Cidade</label><input type="text" id="fFormCidade" class="input-field" autocomplete="off"></div>
+          <div><label class="block text-xs font-bold text-gray-500 uppercase mb-1">Endereço</label><input type="text" id="fFormEnd" class="input-field" autocomplete="off"></div>
           <div class="md:col-span-2 flex items-start gap-2 p-3 bg-purple-50 border border-purple-200 rounded-lg"><input type="checkbox" id="fFormParceiro" class="w-4 h-4 mt-1 accent-purple-600"><label for="fFormParceiro" class="text-sm text-gray-700"><b>🤝 Parceiro (repasse de cacau)</b><br><span class="text-xs text-gray-500">Os pagamentos dele não contam como receita, o cacau lançado na nota dele não conta como venda, e ele sai de "A Receber" e das cobranças de atraso.</span></label></div>
         </div>
         <div class="mt-5 flex gap-3 justify-end">
@@ -1419,10 +1751,10 @@ body,#mainContent{background-color:#edf3ef;background-image:linear-gradient(145d
     <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
       <div class="card p-5 md:col-span-2 bg-gradient-to-br from-amber-50 to-orange-50 border-orange-200">
         <h3 class="font-bold text-lg text-gray-700 mb-2 flex items-center gap-2"><i class="fas fa-mobile-alt text-amber-600"></i> Aplicativo AgroVida+</h3>
-        <p class="text-sm text-gray-600 mb-4">Instale o sistema na tela inicial do seu celular ou computador para usá-lo como um app nativo — sem abrir navegador, com ícone próprio.</p>
+        <p class="text-sm text-gray-600 mb-4">Instale o AgroVida+ no Windows, Android ou iPhone/iPad. Abra em uma janela própria, com ícone e acesso rápido. Os dados continuam no mesmo Firebase.</p>
         <div class="flex flex-wrap gap-3 items-center">
-          <button onclick="pwaInstall()" class="btn-install flex items-center gap-2"><i class="fas fa-download"></i> Instalar Aplicativo</button>
-          <span id="pwa-status-text" class="text-sm text-gray-500"></span>
+          <button type="button" id="pwaSettingsInstall" data-pwa-install onclick="pwaInstall()" class="btn-install flex items-center gap-2"><i class="fas fa-download" aria-hidden="true"></i><span id="pwaSettingsLabel">Instalar aplicativo</span></button>
+          <span id="pwa-status-text" class="text-sm text-gray-500" role="status" aria-live="polite"></span>
         </div>
         <div id="pwa-ios-hint" class="pwa-ios-hint hidden">
           <b>📱 Como instalar no iPhone/iPad:</b><br>
@@ -1434,11 +1766,11 @@ body,#mainContent{background-color:#edf3ef;background-image:linear-gradient(145d
       <div class="card p-5">
         <h3 class="font-bold text-lg text-gray-700 mb-4 flex items-center gap-2"><i class="fas fa-cogs text-agro-green"></i> Geral</h3>
         <div class="space-y-4">
-          <div><label class="block text-sm font-medium text-gray-700 mb-1">Nome da Loja</label><input type="text" id="storeName" class="input-field" value="AgroVida+"></div>
-          <div><label class="block text-sm font-medium text-gray-700 mb-1">Meta Mensal Padrão (R$)</label><input type="number" step="0.01" id="defaultMonthlyGoal" class="input-field" value="5000"></div>
-          <div><label class="block text-sm font-medium text-gray-700 mb-1">Margem de Lucro Padrão p/ Importação XML (%)</label><input type="number" step="1" id="defaultProfitMargin" class="input-field" value="30"><p class="text-xs text-gray-500 mt-1">Usada para sugerir preço de venda ao importar XML (preço = custo + margem)</p></div>
-          <div><label class="block text-sm font-medium text-gray-700 mb-1">Acréscimo sobre o custo estimado (%)</label><input type="number" step="1" id="estimatedMargin" class="input-field" value="20"><p class="text-xs text-gray-500 mt-1">Para itens sem custo cadastrado: custo estimado = preço ÷ (1 + acréscimo). Com 20%, uma venda de R$ 120 tem custo estimado de R$ 100 e lucro de R$ 20. Não altera preços nem cobranças.</p></div>
-          <div><label class="block text-sm font-medium text-gray-700 mb-1">Senha de Acesso</label><div class="flex gap-2"><input type="password" id="currentPassword" class="input-field flex-1" placeholder="Senha atual" value="1234"><button onclick="changePassword()" class="btn-primary whitespace-nowrap">Alterar</button></div><label class="flex items-center gap-2 text-sm mt-2 text-gray-600"><input type="checkbox" id="exigirSenhaChk" onchange="localStorage.setItem('exigirSenhaAgro',this.checked?'1':'0')"> Pedir senha ao abrir o app (desligado por padrão)</label></div>
+          <div><label class="block text-sm font-medium text-gray-700 mb-1">Nome da Loja</label><input type="text" id="storeName" class="input-field" value="AgroVida+" autocomplete="off"></div>
+          <div><label class="block text-sm font-medium text-gray-700 mb-1">Meta Mensal Padrão (R$)</label><input type="number" step="0.01" id="defaultMonthlyGoal" class="input-field" value="5000" autocomplete="off"></div>
+          <div><label class="block text-sm font-medium text-gray-700 mb-1">Margem de Lucro Padrão p/ Importação XML (%)</label><input type="number" step="1" id="defaultProfitMargin" class="input-field" value="30" autocomplete="off"><p class="text-xs text-gray-500 mt-1">Usada para sugerir preço de venda ao importar XML (preço = custo + margem)</p></div>
+          <div><label class="block text-sm font-medium text-gray-700 mb-1">Acréscimo sobre o custo estimado (%)</label><input type="number" step="1" id="estimatedMargin" class="input-field" value="20" autocomplete="off"><p class="text-xs text-gray-500 mt-1">Para itens sem custo cadastrado: custo estimado = preço ÷ (1 + acréscimo). Com 20%, uma venda de R$ 120 tem custo estimado de R$ 100 e lucro de R$ 20. Não altera preços nem cobranças.</p></div>
+          <div><label class="block text-sm font-medium text-gray-700 mb-1">Senha de Acesso</label><div class="flex gap-2 items-center"><button type="button" onclick="changePassword()" class="btn-secondary whitespace-nowrap"><i class="fas fa-lock mr-1" aria-hidden="true"></i>Alterar senha</button><span class="text-xs text-gray-500">Proteção local opcional</span></div><label class="flex items-center gap-2 text-sm mt-2 text-gray-600"><input type="checkbox" id="exigirSenhaChk" onchange="localStorage.setItem('exigirSenhaAgro',this.checked?'1':'0')"> Pedir senha ao abrir o app (desligado por padrão)</label></div>
         </div>
       </div>
       <div class="card p-5">
@@ -1460,13 +1792,13 @@ body,#mainContent{background-color:#edf3ef;background-image:linear-gradient(145d
         <h3 class="font-bold text-lg text-gray-700 mb-4 flex items-center gap-2"><i class="fas fa-tags text-agro-green"></i> Categorias</h3>
         <div class="space-y-3">
           <div id="categoriesList" class="max-h-48 overflow-y-auto space-y-1"></div>
-          <div class="flex gap-2"><input type="text" id="newCategory" class="input-field" placeholder="Nova categoria"><button onclick="addCategory()" class="btn-primary whitespace-nowrap">Adicionar</button></div>
+          <div class="flex gap-2"><input type="text" id="newCategory" class="input-field" placeholder="Nova categoria" autocomplete="off"><button onclick="addCategory()" class="btn-primary whitespace-nowrap">Adicionar</button></div>
         </div>
       </div>
       <div class="card p-5 md:col-span-2">
         <h3 class="font-bold text-lg text-gray-700 mb-4 flex items-center gap-2"><i class="fas fa-info-circle text-agro-green"></i> Informações do Sistema</h3>
         <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-          <div class="text-center bg-gray-50 rounded-lg p-3"><p class="text-xs text-gray-500">Versão</p><p class="font-bold text-sm">v6.4.0</p></div>
+          <div class="text-center bg-gray-50 rounded-lg p-3"><p class="text-xs text-gray-500">Versão</p><p class="font-bold text-sm">v10.0.7</p></div>
           <div class="text-center bg-gray-50 rounded-lg p-3"><p class="text-xs text-gray-500">Vendas carregadas</p><p class="font-bold text-agro-green" id="totalSalesCount">0</p></div>
           <div class="text-center bg-gray-50 rounded-lg p-3"><p class="text-xs text-gray-500">Total Saídas</p><p class="font-bold text-expense-red" id="totalExpensesCount">0</p></div>
           <div class="text-center bg-gray-50 rounded-lg p-3"><p class="text-xs text-gray-500">Produtos</p><p class="font-bold" id="totalProductsCount">0</p></div>
@@ -1513,10 +1845,10 @@ body,#mainContent{background-color:#edf3ef;background-image:linear-gradient(145d
  <div class="card p-4 mb-4"><h3 class="font-bold mb-3">Movimentação por pagamento</h3><div class="table-responsive"><table class="w-full audit-table"><thead class="bg-gray-50 text-xs"><tr><th>Pagamento</th><th>Vendas à vista</th><th>Fiado recebido</th><th>Repasses</th><th>Saídas</th><th>Movimento líquido</th></tr></thead><tbody id="reviewPayments"></tbody></table></div><p id="reviewSalesNote" class="text-xs text-gray-500 mt-3"></p><p class="text-xs text-gray-500 mt-2">Inclui todas as saídas registradas, inclusive compra de cacau. Cartão mostra vendas registradas; a liquidação da operadora pode ocorrer depois.</p></div>
  <div id="reviewUnknown" class="pos-status hidden"></div>
  <div class="card p-4 mb-4"><h3 class="font-bold mb-3">Dinheiro na gaveta</h3><div class="grid grid-cols-2 md:grid-cols-4 gap-3">
- <label class="text-sm">Saldo inicial (R$)<input id="reviewOpening" type="number" min="0" step="0.01" value="0" class="input-field" oninput="renderCashReview()"></label>
- <label class="text-sm">Reforço em dinheiro (R$)<input id="reviewAdded" type="number" min="0" step="0.01" value="0" class="input-field" oninput="renderCashReview()"></label>
- <label class="text-sm">Retirada da gaveta (R$)<input id="reviewRemoved" type="number" min="0" step="0.01" value="0" class="input-field" oninput="renderCashReview()"></label>
- <label class="text-sm">Dinheiro contado (R$)<input id="reviewCounted" type="number" min="0" step="0.01" class="input-field" placeholder="Informe ao conferir" oninput="renderCashReview()"></label>
+ <label class="text-sm">Saldo inicial (R$)<input id="reviewOpening" type="number" min="0" step="0.01" value="0" class="input-field" oninput="renderCashReview()" autocomplete="off"></label>
+ <label class="text-sm">Reforço em dinheiro (R$)<input id="reviewAdded" type="number" min="0" step="0.01" value="0" class="input-field" oninput="renderCashReview()" autocomplete="off"></label>
+ <label class="text-sm">Retirada da gaveta (R$)<input id="reviewRemoved" type="number" min="0" step="0.01" value="0" class="input-field" oninput="renderCashReview()" autocomplete="off"></label>
+ <label class="text-sm">Dinheiro contado (R$)<input id="reviewCounted" type="number" min="0" step="0.01" class="input-field" placeholder="Informe ao conferir" oninput="renderCashReview()" autocomplete="off"></label>
  </div><p class="text-xs text-gray-500 mt-3">Reforço e retirada são ajustes desta conferência. Informe somente valores que ainda não foram registrados nas entradas ou saídas, para não contar duas vezes.</p>
  <div class="grid grid-cols-2 gap-3 my-4"><div class="p-3 bg-green-50 rounded-lg"><p class="text-sm">Dinheiro esperado</p><strong class="text-xl" id="reviewExpected"></strong></div><div class="p-3 bg-gray-50 rounded-lg"><p class="text-sm">Diferença da contagem</p><strong class="text-xl" id="reviewDifference"></strong></div></div>
  <label class="text-sm">Observações<textarea id="reviewNotes" class="input-field mt-1" rows="2" placeholder="Ex.: retirada para depósito, diferença de troco…"></textarea></label>
@@ -1526,7 +1858,7 @@ body,#mainContent{background-color:#edf3ef;background-image:linear-gradient(145d
 
 </main>
 <div id="actionDock" class="ux-action-dock hidden" role="region" aria-label="Concluir atendimento"><div><span id="dockContext" class="ux-label">Total da venda</span><strong id="dockTotal">R$ 0,00</strong><small id="dockNote"></small></div><button id="dockFinish" class="btn-primary" onclick="quickFinish()">Concluir venda</button></div>
-<div id="editCartModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="editCartHeading"><div class="modal-content"><h3 id="editCartHeading" class="text-lg font-bold mb-3">Editar item do carrinho</h3><label class="ux-label" for="editCartDesc">Produto</label><input id="editCartDesc" class="input-field mb-3"><div class="grid grid-cols-2 gap-3 mb-3"><label>Quantidade<input id="editCartQty" type="number" min="0.001" step="0.001" class="input-field"></label><label>Valor unitário (R$)<input id="editCartPrice" inputmode="decimal" class="input-field"></label><label>Pagamento<select id="editCartPayment" class="input-field"><option>Dinheiro</option><option>Pix</option><option>Débito</option><option>Crédito</option><option>Fiado/Prazo</option></select></label><label>Categoria<select id="editCartCategory" class="input-field"></select></label></div><p id="editCartTotal" class="font-bold text-agro-green my-3"></p><p id="editCartError" class="text-expense-red text-sm mb-2" role="alert"></p><div class="flex justify-end gap-3"><button onclick="closeModal('editCartModal')" class="type-filter-btn">Cancelar</button><button onclick="saveCartEdit()" class="btn-primary">Salvar alteração</button></div></div></div>
+<div id="editCartModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="editCartHeading"><div class="modal-content"><h3 id="editCartHeading" class="text-lg font-bold mb-3">Editar item do carrinho</h3><label class="ux-label" for="editCartDesc">Produto</label><input id="editCartDesc" class="input-field mb-3" autocomplete="off"><div class="grid grid-cols-2 gap-3 mb-3"><label>Quantidade<input id="editCartQty" type="number" min="0.001" step="0.001" class="input-field" autocomplete="off"></label><label>Valor unitário (R$)<input id="editCartPrice" inputmode="decimal" class="input-field" autocomplete="off"></label><label>Pagamento<select id="editCartPayment" class="input-field"><option>Dinheiro</option><option>Pix</option><option>Débito</option><option>Crédito</option><option>Fiado/Prazo</option></select></label><label>Categoria<select id="editCartCategory" class="input-field"></select></label></div><p id="editCartTotal" class="font-bold text-agro-green my-3"></p><p id="editCartError" class="text-expense-red text-sm mb-2" role="alert"></p><div class="flex justify-end gap-3"><button onclick="closeModal('editCartModal')" class="type-filter-btn">Cancelar</button><button onclick="saveCartEdit()" class="btn-primary">Salvar alteração</button></div></div></div>
 
 <!-- ── Bottom Nav Mobile (ordem igual ao sidebar) ── -->
 <nav class="mobile-bottom-nav" id="mobileBottomNav" aria-label="Navegação rápida"></nav>
@@ -1539,20 +1871,20 @@ body,#mainContent{background-color:#edf3ef;background-image:linear-gradient(145d
   <div class="modal-content">
     <h3 class="text-lg font-bold text-gray-800 mb-4" id="productModalTitle">Adicionar Produto</h3>
     <div class="space-y-3">
-      <div><label class="block text-sm font-medium text-gray-700 mb-1">Nome *</label><input type="text" id="productName" class="input-field" oninput="suggestProductCategory()"></div>
+      <div><label class="block text-sm font-medium text-gray-700 mb-1">Nome *</label><input type="text" id="productName" class="input-field" oninput="suggestProductCategory()" autocomplete="off"></div>
       <div class="grid grid-cols-2 gap-3">
-        <div><label class="block text-sm font-medium text-gray-700 mb-1">Preço Venda (R$) *</label><input type="text" id="productPrice" class="input-field text-right" inputmode="decimal"></div>
-        <div><label class="block text-sm font-medium text-gray-700 mb-1">Preço Custo (R$)</label><input type="text" id="productCost" class="input-field text-right" inputmode="decimal"></div>
+        <div><label class="block text-sm font-medium text-gray-700 mb-1">Preço Venda (R$) *</label><input type="text" id="productPrice" class="input-field text-right" inputmode="decimal" autocomplete="off"></div>
+        <div><label class="block text-sm font-medium text-gray-700 mb-1">Preço Custo (R$)</label><input type="text" id="productCost" class="input-field text-right" inputmode="decimal" autocomplete="off"></div>
       </div>
       <div class="grid grid-cols-2 gap-3">
-        <div><label class="block text-sm font-medium text-gray-700 mb-1">Preço Desconto (R$)</label><input type="text" id="productDiscountPrice" class="input-field text-right" placeholder="Opcional" inputmode="decimal"></div>
-        <div><label class="block text-sm font-medium text-gray-700 mb-1">Estoque</label><input type="number" id="productStock" class="input-field" placeholder="0" inputmode="decimal" step="0.001"></div>
+        <div><label class="block text-sm font-medium text-gray-700 mb-1">Preço Desconto (R$)</label><input type="text" id="productDiscountPrice" class="input-field text-right" placeholder="Opcional" inputmode="decimal" autocomplete="off"></div>
+        <div><label class="block text-sm font-medium text-gray-700 mb-1">Estoque</label><input type="number" id="productStock" class="input-field" placeholder="0" inputmode="decimal" step="0.001" autocomplete="off"></div>
       </div>
       <div class="grid grid-cols-2 gap-3">
         <div><label class="block text-sm font-medium text-gray-700 mb-1">Categoria</label><select id="productCategory" class="input-field hidden"></select><div id="productCatChips" class="cat-chips"></div><small id="categoryHint" class="text-gray-500">Confira a categoria antes de salvar.</small></div>
         <div><label class="block text-sm font-medium text-gray-700 mb-1">Unidade</label><select id="productUnit" class="input-field"><option value="Un">Unidade</option><option value="Kg">Kilograma</option><option value="Pacote">Pacote</option><option value="Cx">Caixa</option></select></div>
       </div>
-      <div class="grid grid-cols-2 gap-3"><div><label class="block text-sm font-medium text-gray-700 mb-1">SKU/Código</label><input type="text" id="productSKU" class="input-field" placeholder="Ex: ABC123"></div><div><label class="block text-sm font-medium text-gray-700 mb-1"><i class="fas fa-barcode"></i> Código de barras</label><input type="text" id="productBarcode" class="input-field" inputmode="numeric" placeholder="Passe o leitor aqui" autocomplete="off"></div></div>
+      <div class="grid grid-cols-2 gap-3"><div><label class="block text-sm font-medium text-gray-700 mb-1">SKU/Código</label><input type="text" id="productSKU" class="input-field" placeholder="Ex: ABC123" autocomplete="off"></div><div><label class="block text-sm font-medium text-gray-700 mb-1"><i class="fas fa-barcode"></i> Código de barras</label><input type="text" id="productBarcode" class="input-field" inputmode="numeric" placeholder="Passe o leitor aqui" autocomplete="off"></div></div>
     </div>
     <div class="mt-5 flex justify-end gap-3">
       <button onclick="closeModal('productModal')" class="px-4 py-2 text-gray-600 hover:text-gray-800">Cancelar</button>
@@ -1577,7 +1909,7 @@ body,#mainContent{background-color:#edf3ef;background-image:linear-gradient(145d
         <p>✅ Produtos novos → <strong>cadastrados</strong></p>
         <p>✅ Preço de custo e venda extraídos automaticamente</p>
       </div>
-      <div><label class="block text-sm font-medium text-gray-700 mb-1">Margem de Lucro (%)</label><input type="number" id="xmlProfitMargin" class="input-field" value="30"><p class="text-xs text-gray-500 mt-1">Aplicada sobre o custo</p></div>
+      <div><label class="block text-sm font-medium text-gray-700 mb-1">Margem de Lucro (%)</label><input type="number" id="xmlProfitMargin" class="input-field" value="30" autocomplete="off"><p class="text-xs text-gray-500 mt-1">Aplicada sobre o custo</p></div>
       <div id="xmlImportSummary" class="hidden"></div>
     </div>
     <div class="mt-5 flex justify-end gap-3">
@@ -1592,10 +1924,10 @@ body,#mainContent{background-color:#edf3ef;background-image:linear-gradient(145d
   <div class="modal-content">
     <h3 class="text-lg font-bold text-gray-800 mb-4" id="expenseModalTitle">Nova Saída/Despesa</h3>
     <div class="space-y-3">
-      <div><label class="block text-sm font-medium text-gray-700 mb-1">Descrição *</label><input type="text" id="expenseDesc" class="input-field" placeholder="Ex: Pagamento de contas…"></div>
+      <div><label class="block text-sm font-medium text-gray-700 mb-1">Descrição *</label><input type="text" id="expenseDesc" class="input-field" placeholder="Ex: Pagamento de contas…" autocomplete="off"></div>
       <div class="grid grid-cols-2 gap-3">
         <div class="col-span-2"><label class="block text-sm font-medium text-gray-700 mb-1">Categoria *</label><div id="expenseModalChips" class="cat-chips"></div><select id="expenseCategory" class="hidden"></select></div>
-        <div class="col-span-2"><label class="block text-sm font-medium text-gray-700 mb-1">Valor (R$) *</label><input type="text" id="expenseValue" class="input-field text-right" placeholder="0,00" inputmode="decimal"></div>
+        <div class="col-span-2"><label class="block text-sm font-medium text-gray-700 mb-1">Valor (R$) *</label><input type="text" id="expenseValue" class="input-field text-right" placeholder="0,00" inputmode="decimal" autocomplete="off"></div>
       </div>
       <div class="grid grid-cols-2 gap-3">
         <div><label class="block text-sm font-medium text-gray-700 mb-1">Pagamento *</label><select id="expensePayment" class="input-field"><option>Dinheiro</option><option>Pix</option><option>Débito</option><option>Crédito</option><option>Transferência</option></select></div>
@@ -1615,8 +1947,8 @@ body,#mainContent{background-color:#edf3ef;background-image:linear-gradient(145d
   <div class="modal-content">
     <h3 class="text-lg font-bold text-gray-800 mb-4">Alterar Senha</h3>
     <div class="space-y-3">
-      <div><label class="block text-sm font-medium text-gray-700 mb-1">Nova Senha *</label><input type="password" id="newPassword" class="input-field"></div>
-      <div><label class="block text-sm font-medium text-gray-700 mb-1">Confirmar *</label><input type="password" id="confirmPassword" class="input-field"></div>
+      <div><label for="newPassword" class="block text-sm font-medium text-gray-700 mb-1">Nova senha *</label><div id="newPasswordSlot"></div></div>
+      <div><label for="confirmPassword" class="block text-sm font-medium text-gray-700 mb-1">Confirmar *</label><div id="confirmPasswordSlot"></div></div>
     </div>
     <div class="mt-5 flex justify-end gap-3">
       <button onclick="closeModal('passwordModal')" class="px-4 py-2 text-gray-600">Cancelar</button>
@@ -1630,7 +1962,7 @@ body,#mainContent{background-color:#edf3ef;background-image:linear-gradient(145d
   <div class="modal-content" style="max-width:480px">
     <h3 class="text-lg font-bold text-gray-800 mb-1"><i class="fas fa-handshake text-yellow-500 mr-2"></i>Lançar no Fiado</h3>
     <p class="text-sm text-gray-500 mb-3">Selecione o cliente para os itens Fiado/Prazo:</p>
-    <input type="text" id="fiadoClienteSearchModal" class="input-field mb-3" placeholder="Nome, apelido ou telefone…" oninput="filterFiadoClienteModal()">
+    <input type="text" id="fiadoClienteSearchModal" class="input-field mb-3" placeholder="Nome, apelido ou telefone…" oninput="filterFiadoClienteModal()" autocomplete="off">
     <div id="fiadoClienteList" class="space-y-2 max-h-64 overflow-y-auto"></div>
     <div class="mt-4 flex justify-end gap-3">
       <button onclick="cancelarFiadoModal()" class="px-4 py-2 text-gray-500 text-sm hover:text-gray-700">Cancelar e manter carrinho</button>
@@ -1680,32 +2012,43 @@ updateConnectionStatus(navigator.onLine);
 window.addEventListener('online',  ()=>updateConnectionStatus(true));
 window.addEventListener('offline', ()=>updateConnectionStatus(false));
 
-// ─── Senha ──────────────────────────────
+// ─── Senha local ────────────────────────
+// Não manter campos de senha no DOM durante as vendas: o Chrome pode
+// interpretar um valor do balcão como usuário e tentar salvar uma senha.
 let SENHA_LOJA = localStorage.getItem('senhaAgro')||'1234';
-if (localStorage.getItem('exigirSenhaAgro')==='1') {
-const accessDialog = document.getElementById('accessDialog');
-const passwordInput = document.getElementById('accessPassword');
-accessDialog.addEventListener('cancel', event => event.preventDefault());
-accessDialog.showModal();
-await new Promise(resolve => {
-  const form = document.getElementById('accessForm');
-  function enter(event) {
-    event.preventDefault();
-    if (passwordInput.value !== SENHA_LOJA) {
-      document.getElementById('accessError').textContent = 'Senha incorreta. Tente novamente.';
-      passwordInput.setAttribute('aria-invalid', 'true');
-      passwordInput.focus();
-      passwordInput.select();
-      return;
+function mountLocalPassword(slotId,id,autocomplete){
+  const slot=document.getElementById(slotId);
+  const input=document.createElement('input');
+  input.type='password';input.id=id;input.name='agrovida-local-'+id;
+  input.className='input-field';input.autocomplete=autocomplete;
+  input.required=true;input.spellcheck=false;input.setAttribute('autocapitalize','off');
+  slot.replaceChildren(input);return input;
+}
+function clearLocalPasswordSlot(slotId){
+  const slot=document.getElementById(slotId);
+  if(!slot)return;
+  for(const input of slot.querySelectorAll('input'))input.value='';
+  slot.replaceChildren();
+}
+if(localStorage.getItem('exigirSenhaAgro')==='1'){
+  const accessDialog=document.getElementById('accessDialog');
+  const passwordInput=mountLocalPassword('accessPasswordSlot','accessPassword','current-password');
+  const form=document.getElementById('accessForm');
+  accessDialog.addEventListener('cancel',event=>event.preventDefault());
+  await new Promise(resolve=>{
+    function enter(event){
+      event.preventDefault();
+      if(passwordInput.value!==SENHA_LOJA){
+        document.getElementById('accessError').textContent='Senha incorreta. Tente novamente.';
+        passwordInput.setAttribute('aria-invalid','true');passwordInput.focus();passwordInput.select();return;
+      }
+      form.removeEventListener('submit',enter);
+      clearLocalPasswordSlot('accessPasswordSlot');
+      accessDialog.close();resolve();
     }
-    form.removeEventListener('submit', enter);
-    passwordInput.value = '';
-    accessDialog.close();
-    resolve();
-  }
-  form.addEventListener('submit', enter);
-});
-
+    form.addEventListener('submit',enter);
+    accessDialog.showModal();passwordInput.focus();
+  });
 }
 
 // ─── Firebase (principal) ───────────────
@@ -2087,7 +2430,7 @@ window.showTab = tab => {
 };
 
 window.showModal  = id => { document.getElementById(id).classList.add('active');    document.body.style.overflow='hidden'; };
-window.closeModal = id => { if(id==='fiadoClienteModal' && _pendingFiadoCallback){ const cb=_pendingFiadoCallback; _pendingFiadoCallback=null; cb(null); return; } document.getElementById(id).classList.remove('active'); document.body.style.overflow=''; };
+window.closeModal = id => { if(id==='fiadoClienteModal' && _pendingFiadoCallback){ const cb=_pendingFiadoCallback; _pendingFiadoCallback=null; cb(null); return; } if(id==='passwordModal'){clearLocalPasswordSlot('newPasswordSlot');clearLocalPasswordSlot('confirmPasswordSlot');} document.getElementById(id).classList.remove('active'); document.body.style.overflow=''; };
 
 // ─── TIPO TRANSAÇÃO ──────────────────────
 window.setTransactionType = type => {
@@ -3424,14 +3767,19 @@ function updateSettingsInfo() {
   const em=document.getElementById('estimatedMargin'); if (em) em.value=getEstimatedMargin();
   updateDashboardFiadoKPIs();
 }
-window.changePassword = () => window.showModal('passwordModal');
+window.changePassword = () => {
+  if(document.getElementById('passwordModal').classList.contains('active'))return;
+  const input=mountLocalPassword('newPasswordSlot','newPassword','new-password');
+  mountLocalPassword('confirmPasswordSlot','confirmPassword','new-password');
+  window.showModal('passwordModal');input.focus();
+};
 window.confirmPasswordChange = () => {
-  const n=document.getElementById('newPassword').value, c=document.getElementById('confirmPassword').value;
+  const n=document.getElementById('newPassword')?.value, c=document.getElementById('confirmPassword')?.value;
   if (!n||!c) { showNotification('Preencha os campos','error'); return; }
   if (n!==c)  { showNotification('Senhas diferentes','error'); return; }
-  SENHA_LOJA=n; localStorage.setItem('senhaAgro',n);
-  document.getElementById('currentPassword').value=n;
-  closeModal('passwordModal'); showNotification('Senha alterada!','success');
+  try{localStorage.setItem('senhaAgro',n);}catch(e){showNotification('Não foi possível salvar a senha local.','error');return;}
+  SENHA_LOJA=n;
+  closeModal('passwordModal');showNotification('Senha alterada!','success');
 };
 document.getElementById('defaultMonthlyGoal')?.addEventListener('change',e=>{localStorage.setItem('defaultMonthlyGoal',e.target.value);showNotification('Meta padrão salva!','success');});
 document.getElementById('defaultProfitMargin')?.addEventListener('change',e=>{localStorage.setItem('defaultProfitMargin',e.target.value);showNotification('Margem salva!','success');});
@@ -3608,6 +3956,18 @@ function fGetOverdue(c) {
 }
 function fIsDebit(t){return t.type==='debit'||(!t.type&&Number(t.total)>0);}
 function fSaldo(c) { return roundMoney((c.transactions||[]).reduce((s,t)=>s+Number(t.total||0),0)); }
+// O saldo mantém a convenção original: positivo = a receber, negativo = crédito.
+// Repasse é uma única entrada real. O crédito é apenas o saldo do extrato.
+function fSaldoLabel(bal){return bal<0?'Crédito disponível':bal>0?'Saldo a receber':'Saldo quitado';}
+function fSaldoShown(bal){return formatMoney(Math.abs(bal));}
+function fNotaQuitada(c){return c.parceiro?fSaldo(c)===0:Math.abs(fSaldo(c))<=0.05;}
+function fPaymentAssessment(current,val){
+  const due=Math.round(fSaldo(current)*100),paid=Math.round(val*100),remaining=due-paid;
+  if(!Number.isSafeInteger(due)||!Number.isSafeInteger(paid)||paid<=0||!Number.isSafeInteger(remaining))return {ok:false,invalid:true};
+  // Clientes comuns mantêm o limite de dívida; parceiros aceitam adiantamentos.
+  if(!current.parceiro&&paid>due)return {ok:false,due:due/100};
+  return {ok:true,balance:remaining/100,partner:!!current.parceiro};
+}
 function fTransactionSignature(rows){return JSON.stringify((rows||[]).map(t=>[t.id??null,t.date??null,t.type??null,t.desc??null,Number(t.total)||0,Number(t.qtd)||0,Number(t.unit)||0,Number(t.discount)||0,t.saleId??null]));}
 
 window.fSaldo=fSaldo;
@@ -3741,7 +4101,7 @@ window.extratoExport=kind=>{
     const pd=new window.jspdf.jsPDF();pd.setFillColor(19,61,48);pd.rect(0,0,210,28,'F');pd.setTextColor(255);pd.setFontSize(18);pd.text('AgroVida+',14,13);pd.setFontSize(10);pd.text('Extrato de fiado  |  Nota #'+d.nota,14,21);
     pd.setTextColor(31,45,39);pd.setFontSize(14);pd.text(d.nome,14,40);pd.setFontSize(9);pd.setTextColor(116,130,122);pd.text('Emitido em '+d.agora,14,46);
     pd.autoTable({startY:52,head:[['Data','Descrição','Valor']],body:d.rows.map(r=>[r.data,r.desc+(r.cr?'':'  ('+r.det+')'),r.valor]),headStyles:{fillColor:[19,61,48]},styles:{fontSize:9},columnStyles:{2:{halign:'right'}},didParseCell:h=>{if(h.section==='body'&&h.column.index===2)h.cell.styles.textColor=d.rows[h.row.index].cr?[21,128,61]:[185,28,28];}});
-    const y=pd.lastAutoTable.finalY+12;pd.setFontSize(13);pd.setTextColor(31,45,39);pd.text((d.saldo>0.05?'Saldo a pagar: ':'Saldo: ')+d.fm(d.saldo),196,y,{align:'right'});
+    const y=pd.lastAutoTable.finalY+12;pd.setFontSize(13);pd.setTextColor(31,45,39);pd.text(fSaldoLabel(d.saldo)+': '+fSaldoShown(d.saldo),196,y,{align:'right'});
     pd.save(nome+'.pdf');return;
   }
   if(kind==='jpg'){
@@ -3756,14 +4116,14 @@ window.extratoExport=kind=>{
       x.fillStyle=r.cr?'#15803d':'#b91c1c';x.font='700 15px Arial';x.textAlign='right';x.fillText(r.valor,W-pad,y+25);x.textAlign='left';y+=rowH;});
     x.strokeStyle='#e6ebe8';x.beginPath();x.moveTo(pad,y);x.lineTo(W-pad,y);x.stroke();
     x.fillStyle=d.saldo>0.05?'#fef2f2':'#ecfdf5';x.fillRect(pad,y+22,W-pad*2,64);
-    x.fillStyle='#1f2d27';x.font='600 16px Arial';x.fillText(d.saldo>0.05?'Saldo a pagar':'Quitado',pad+18,y+61);
-    x.textAlign='right';x.fillStyle=d.saldo>0.05?'#b91c1c':'#15803d';x.font='700 24px Arial';x.fillText(d.fm(d.saldo),W-pad-18,y+63);
+    x.fillStyle='#1f2d27';x.font='600 16px Arial';x.fillText(fSaldoLabel(d.saldo),pad+18,y+61);
+    x.textAlign='right';x.fillStyle=d.saldo>0.05?'#b91c1c':'#15803d';x.font='700 24px Arial';x.fillText(fSaldoShown(d.saldo),W-pad-18,y+63);
     cv.toBlob(b=>exDownload(b,nome+'.jpg'),'image/jpeg',0.92);return;
   }
   const w=window.open('','_blank','width=380,height=640');if(!w){showNotification('Libere os pop-ups do navegador para imprimir.','warning');return;}
   const mm=kind==='58'?48:72,pg=kind==='58'?58:80;
   const lin=d.rows.map(r=>`<div>${r.data} ${escAttr(r.desc)}</div><div class="r"><span>${r.cr?'':escAttr(r.det)}</span><span class="b">${r.valor}</span></div>`).join('<hr class="t">');
-  w.document.write(`<!doctype html><meta charset="utf-8"><title>${escAttr(nome)}</title><style>@page{size:${pg}mm auto;margin:0}body{width:${mm}mm;margin:0 auto;padding:3mm 0;font:12px/1.35 'Courier New',monospace;color:#000}h1{font-size:17px;text-align:center;margin:0}.c{text-align:center}.r{display:flex;justify-content:space-between;gap:6px}hr{border:0;border-top:1px dashed #000;margin:6px 0}hr.t{border-top:1px dotted #777;margin:3px 0}.b{font-weight:700}</style><h1>AgroVida+</h1><div class="c">Extrato de fiado</div><hr><div class="b">${escAttr(d.nome)}</div><div>Nota #${d.nota}</div><div>${d.agora}</div><hr>${lin||'<div class="c">Sem lançamentos</div>'}<hr><div class="r b" style="font-size:14px"><span>${d.saldo>0.05?'SALDO':'QUITADO'}</span><span>${d.fm(d.saldo)}</span></div><hr><div class="c">Obrigado pela preferência!</div><br>`);
+  w.document.write(`<!doctype html><meta charset="utf-8"><title>${escAttr(nome)}</title><style>@page{size:${pg}mm auto;margin:0}body{width:${mm}mm;margin:0 auto;padding:3mm 0;font:12px/1.35 'Courier New',monospace;color:#000}h1{font-size:17px;text-align:center;margin:0}.c{text-align:center}.r{display:flex;justify-content:space-between;gap:6px}hr{border:0;border-top:1px dashed #000;margin:6px 0}hr.t{border-top:1px dotted #777;margin:3px 0}.b{font-weight:700}</style><h1>AgroVida+</h1><div class="c">Extrato de fiado</div><hr><div class="b">${escAttr(d.nome)}</div><div>Nota #${d.nota}</div><div>${d.agora}</div><hr>${lin||'<div class="c">Sem lançamentos</div>'}<hr><div class="r b" style="font-size:14px"><span>${fSaldoLabel(d.saldo).toUpperCase()}</span><span>${fSaldoShown(d.saldo)}</span></div><hr><div class="c">Obrigado pela preferência!</div><br>`);
   w.document.close();w.focus();setTimeout(()=>w.print(),350);
 };
 window.debFiadoSearch=(()=>{let t;return()=>{clearTimeout(t);t=setTimeout(()=>Fiado.search(),120);};})();window.debFiadoClientes=(()=>{let t;return()=>{clearTimeout(t);t=setTimeout(()=>Fiado.renderClientes(),120);};})();
@@ -3791,7 +4151,7 @@ window.renderClientHistory=()=>{
  const start=document.getElementById('clientHistStart').value,end=document.getElementById('clientHistEnd').value,cycle=document.getElementById('clientHistCycle').value,q=normCategoryText(document.getElementById('clientHistSearch').value);
  clientHistoryVisible=clientHistoryRows(c).filter(t=>(!start||t.dateLocal>=start)&&(!end||t.dateLocal<=end)&&(cycle==='all'||cycle==='current'&&t.cycle==='current'||cycle==='archived'&&t.cycle!=='current')&&(!q||normCategoryText(t.desc).includes(q)));
  const purchases=clientHistoryVisible.filter(t=>fIsDebit(t)&&t.source!=='carryover').reduce((n,t)=>n+Number(t.total||0),0),received=clientHistoryVisible.filter(t=>t.type==='credit').reduce((n,t)=>n+Math.abs(Number(t.total||0)),0);
- document.getElementById('clientHistSummary').textContent='No filtro: compras '+formatMoney(purchases)+' · recebimentos '+formatMoney(received)+' | Saldo atual do cliente: '+formatMoney(fSaldo(c));
+ document.getElementById('clientHistSummary').textContent='No filtro: compras '+formatMoney(purchases)+' · recebimentos '+formatMoney(received)+' | '+fSaldoLabel(fSaldo(c))+': '+fSaldoShown(fSaldo(c));
  const body=document.getElementById('clientHistoryBody');body.innerHTML=clientHistoryVisible.map(t=>`<div class="history-entry"><div><b>${escAttr(t.desc||'Lançamento')}</b><p class="text-xs text-gray-500">${escAttr(t.dateLocal.split('-').reverse().join('/'))} · Nota ${escAttr(t.note)} · ${t.cycle==='current'?'atual':'arquivada'}</p><p class="text-xs">${t.type==='credit'?'Recebido em '+escAttr(t.payment||'não informado'):escAttr(String(t.qtd||1))+' × '+formatMoney(t.unit||0)+(t.discount?' · desconto '+formatMoney(t.discount):'')+(t.category?' · '+escAttr(t.category):'')}</p></div><strong class="whitespace-nowrap ${t.type==='credit'?'text-green-700':'text-gray-800'}">${t.type==='credit'?'−':'+'}${formatMoney(Math.abs(Number(t.total||0)))}</strong></div>`).join('')||'<p class="py-6 text-gray-500">Nenhum lançamento neste filtro.</p>';
 };
 window.exportClientHistory=()=>{
@@ -3855,7 +4215,7 @@ window.Fiado={
     if(!list.length){tbody.innerHTML='<tr><td colspan="6" class="p-8 text-center text-gray-400 text-sm">Nenhum cliente</td></tr>';return;}
     tbody.innerHTML=list.map(c=>{
       const bal=fSaldo(c),nn=c.activeNoteNumber?`#${c.activeNoteNumber}`:'-',od=fGetOverdue(c);
-      const badge=bal<=0.05?'<span class="text-xs bg-green-100 text-green-700 px-2 py-0.5 rounded font-bold">Em dia</span>':od?`<span class="text-xs bg-red-100 text-red-700 px-2 py-0.5 rounded font-bold">⚠️ ${od.days}d</span>`:'<span class="text-xs bg-yellow-100 text-yellow-700 px-2 py-0.5 rounded font-bold">Pendente</span>';
+      const badge=bal<0?'<span class="text-xs bg-green-100 text-green-700 px-2 py-0.5 rounded font-bold">Crédito</span>':bal<=0.05?'<span class="text-xs bg-green-100 text-green-700 px-2 py-0.5 rounded font-bold">Em dia</span>':od?`<span class="text-xs bg-red-100 text-red-700 px-2 py-0.5 rounded font-bold">⚠️ ${od.days}d</span>`:'<span class="text-xs bg-yellow-100 text-yellow-700 px-2 py-0.5 rounded font-bold">Pendente</span>';
       return`<tr class="border-b hover:bg-gray-50 cursor-pointer text-sm" onclick="Fiado.abrirCliente('${c.id}')"><td class="p-3 font-bold text-gray-600">${nn}</td><td class="p-3"><p class="font-bold">${c.nome}${c.parceiro?' <span class="text-[10px] bg-purple-100 text-purple-700 px-1.5 py-0.5 rounded">Parceiro</span>':''}</p>${c.apelido?`<p class="text-xs text-green-600">${c.apelido}</p>`:''}</td><td class="p-3 text-xs text-gray-500">${c.tel||'-'}</td><td class="p-3 text-right font-bold ${bal>0.05?'text-red-600':'text-green-600'}">${window.formatMoney(bal)}</td><td class="p-3 text-center">${badge}</td><td class="p-3 text-center"><button onclick="event.stopPropagation();Fiado.abrirCliente('${c.id}')" class="text-blue-500 hover:text-blue-700"><i class="fas fa-eye text-sm"></i></button></td></tr>`;
     }).join('');
   },
@@ -3883,16 +4243,18 @@ window.Fiado={
     if(!document.getElementById('fAddCategory').options.length)document.getElementById('fAddCategory').innerHTML=categoryOptions('');
     const c=fCurrentClient, bal=fSaldo(c);
     const s=(id,v)=>{const el=document.getElementById(id);if(el)el.textContent=v;};
-    s('fDetalheNome',  c.nome);
+    s('fDetalheNome', c.nome);
     s('fDetalheApelido',c.apelido?`"${c.apelido}"`:'');
-    s('fDetalheSaldo', window.formatMoney(bal));
+    s('fDetalheSaldoLabel', fSaldoLabel(bal));
+    s('fDetalheSaldo', fSaldoShown(bal));
+    this.previewPayment();
     s('fDetalheNota',  c.activeNoteNumber?`Nota #${c.activeNoteNumber}`:'Sem nota');
     const sEl=document.getElementById('fDetalheSaldo'); if(sEl) sEl.className=`text-xl font-bold ${bal>0.05?'text-red-600':'text-green-600'}`;
     const info=document.getElementById('fDetalheInfo');
     if(info) info.innerHTML=`<div class="flex gap-2"><i class="fas fa-id-card mt-0.5"></i><span>CPF: ${c.cpf||'-'}</span></div><div class="flex gap-2"><i class="fas fa-phone mt-0.5"></i><span>${c.tel||'-'}</span></div><div class="flex gap-2"><i class="fas fa-map-marker-alt mt-0.5"></i><span>${c.cidade||'-'}</span></div><div class="flex gap-2"><i class="fas fa-home mt-0.5"></i><span>${c.endereco||'-'}</span></div>`;
     const tbody=document.getElementById('fDetalheItens');
-    if(tbody){const tr=[...(c.transactions||[])].filter(t=>t.type!=='prorrogacao').sort((a,b)=>new Date(b.date)-new Date(a.date));tbody.innerHTML=tr.length?tr.map(t=>{const isP=t.type==='credit';const data=new Date(t.date).toLocaleDateString('pt-BR');return`<tr class="border-b hover:bg-gray-50"><td class="p-2 text-xs text-gray-500">${data}</td><td class="p-2"><p class="font-medium text-xs">${t.desc}</p><p class="text-xs text-gray-400">${t.qtd}x ${window.formatMoney(t.unit)}${t.discount>0?` (-${window.formatMoney(t.discount)})`:''}</p></td><td class="p-2 text-right font-bold text-xs ${isP?'text-green-600':'text-red-600'}">${isP?'+':'-'}${window.formatMoney(Math.abs(t.total))}</td><td class="p-2 text-center"><button data-tid="${escAttr(t.id)}" onclick="Fiado.deletarTransacao(this.dataset.tid)" class="text-red-300 hover:text-red-600 text-xs"><i class="fas fa-trash"></i></button></td></tr>`;}).join(''):'<tr><td colspan="4" class="p-6 text-center text-gray-400 text-xs">Sem transações</td></tr>';}
-    const acoes=document.getElementById('fDetalheAcoesSaldoZero');if(acoes)acoes.classList.toggle('hidden',Math.abs(bal)>0.05||!(c.transactions||[]).length);
+    if(tbody){const tr=[...(c.transactions||[])].filter(t=>t.type!=='prorrogacao').sort((a,b)=>new Date(b.date)-new Date(a.date));tbody.innerHTML=tr.length?tr.map(t=>{const isP=t.type==='credit';const data=new Date(t.date).toLocaleDateString('pt-BR');return`<tr class="border-b hover:bg-gray-50"><td class="p-2 text-xs text-gray-500">${data}</td><td class="p-2"><p class="font-medium text-xs">${t.desc}</p><p class="text-xs text-gray-400">${Number(t.qtd)||1}x ${window.formatMoney(t.unit??Math.abs(Number(t.total)||0))}${t.discount>0?` (-${window.formatMoney(t.discount)})`:''}</p></td><td class="p-2 text-right font-bold text-xs ${isP?'text-green-600':'text-red-600'}">${isP?'+':'-'}${window.formatMoney(Math.abs(t.total))}</td><td class="p-2 text-center"><button data-tid="${escAttr(t.id)}" onclick="Fiado.deletarTransacao(this.dataset.tid)" class="text-red-300 hover:text-red-600 text-xs"><i class="fas fa-trash"></i></button></td></tr>`;}).join(''):'<tr><td colspan="4" class="p-6 text-center text-gray-400 text-xs">Sem transações</td></tr>';}
+    const acoes=document.getElementById('fDetalheAcoesSaldoZero');if(acoes)acoes.classList.toggle('hidden',!fNotaQuitada(c)||!(c.transactions||[]).length);
     const acoesSaldo=document.getElementById('fDetalheAcoesComSaldo');
     const temMovNovo=(c.transactions||[]).some(t=>t.type!=='prorrogacao'&&t.source!=='carryover');
     if(acoesSaldo)acoesSaldo.classList.toggle('hidden',!(bal>0.05&&temMovNovo));
@@ -3953,27 +4315,52 @@ window.Fiado={
     try{await runTransaction(fdb,async tx=>{const ref=doc2(fdb,'clients',cid),meta=doc2(fdb,'config','metadata');const cs=await tx.get(ref),ns=await tx.get(meta);if(!cs.exists())throw Error('Cliente não encontrado');const c=cs.data(),nn=c.activeNoteNumber||((ns.data()?.lastNoteNumber||0)+1);tx.update(ref,{transactions:[...(c.transactions||[]),tr],activeNoteNumber:nn});if(!c.activeNoteNumber)tx.set(meta,{lastNoteNumber:nn},{merge:true});});showNotification('Venda lançada e incluída nos relatórios de produtos!');['fAddDesc','fAddVal','fAddDesc2','fAddCategory'].forEach(id=>document.getElementById(id).value='');document.getElementById('fAddQtd').value='1';document.getElementById('fAddDesc').focus();}
     catch{showNotification('Erro ao lançar. Confira o extrato antes de tentar novamente.','error');}finally{this.itemBusy=false;setLoading(false);}
   },
+  previewPayment(){
+    const el=document.getElementById('fPayPreview');
+    if(!el||!fCurrentClient)return;
+    const c=fCurrentClient,raw=document.getElementById('fPayVal')?.value||'',val=Number(raw);
+    const rule=c.parceiro?'Parceiro: repasses antecipados são aceitos e ficam como crédito para futuras compras.':'Cliente comum: o recebimento não pode superar a dívida atual.';
+    if(!raw||!Number.isFinite(val)||val<=0||roundMoney(val)!==val){el.textContent=rule;el.className='text-xs text-gray-600 mb-3';return;}
+    const a=fPaymentAssessment(c,val);
+    if(!a.ok){el.textContent=a.invalid?'Confira o valor informado.':'Valor superior ao saldo a receber ('+formatMoney(Math.max(0,a.due))+').';el.className='text-xs text-red-600 mb-3';return;}
+    el.textContent=fSaldoLabel(a.balance)+' após recebimento: '+fSaldoShown(a.balance)+(a.partner?' · Repasse, fora da receita.':'');el.className='text-xs font-semibold text-green-700 mb-3';
+  },
   async addPayment(){
     if(!fCurrentClient||this.paymentBusy)return;
-    const val=Number(document.getElementById('fPayVal').value), payment=document.getElementById('fPayMethod').value;
-    if(!Number.isFinite(val)||val<=0||!payment){showNotification('Informe o valor e como recebeu.','warning');return;}
-    if (!Number.isSafeInteger(Math.round(val*100)) || roundMoney(val)!==val) {
+    const raw=document.getElementById('fPayVal').value,val=Number(raw),payment=document.getElementById('fPayMethod').value;
+    if(!Number.isFinite(val)||val<=0||!['Dinheiro','Pix','Débito','Crédito'].includes(payment)){showNotification('Informe o valor e como recebeu.','warning');return;}
+    if(!Number.isSafeInteger(Math.round(val*100))||roundMoney(val)!==val){
       showNotification('Informe um valor com até duas casas decimais.','warning');return;
     }
-    const clientId=fCurrentClient.id, now=new Date(), id=String(Date.now())+'_'+Math.random().toString(36).slice(2);
+    const clientId=fCurrentClient.id,now=new Date(),id=String(Date.now())+'_'+Math.random().toString(36).slice(2);
     const novaData=new Date();novaData.setDate(novaData.getDate()+30);
     const tr={id,date:now.toISOString(),desc:'PAGAMENTO RECEBIDO',qtd:1,unit:val,discount:0,total:-roundMoney(val),type:'credit',payment};
     const prr={id:id+'_p',date:now.toISOString(),desc:'PRORROGAÇÃO',qtd:1,unit:0,discount:0,total:0,type:'prorrogacao',dataProrrogacao:novaData.toISOString(),hidden:true};
     this.paymentBusy=true;setLoading(true);
     try{
-      await runTransaction(fdb,async tx=>{const ref=doc2(fdb,'clients',clientId),snap=await tx.get(ref);if(!snap.exists())throw Error('Cliente não encontrado');const rows=snap.data().transactions||[];if(rows.some(t=>t.id===id))return;
-        const available=Math.round(fSaldo(snap.data())*100);
-        if (!Number.isSafeInteger(available) || Math.round(val*100)>available) {
-          throw Object.assign(Error('Saldo atualizado: '+formatMoney(available/100)+'. Confira o valor do recebimento.'),{balanceChanged:true});
+      const result=await runTransaction(fdb,async tx=>{
+        const ref=doc2(fdb,'clients',clientId),snap=await tx.get(ref);
+        if(!snap.exists())throw Error('Cliente não encontrado');
+        const current=snap.data(),rows=current.transactions||[];
+        if(rows.some(t=>t.id===id))return {balance:fSaldo(current),partner:!!current.parceiro};
+        const a=fPaymentAssessment(current,val);
+        if(!a.ok)throw Object.assign(Error(a.invalid?'Saldo ou valor inválido. Confira o extrato.':'Saldo atualizado: '+formatMoney(a.due)+'. Confira o valor do recebimento.'),{balanceChanged:true});
+        // Um parceiro pode receber repasses até sem nota aberta. Atribua número na mesma transação.
+        const update={transactions:[...rows,tr,prr]};
+        if(a.partner&&!current.activeNoteNumber){
+          const meta=doc2(fdb,'config','metadata'),ns=await tx.get(meta);
+          const nn=Number(ns.data()?.lastNoteNumber??0)+1;
+          if(!Number.isSafeInteger(nn)||nn<=0)throw Error('Numeração de nota inválida.');
+          update.activeNoteNumber=nn;
+          tx.set(meta,{lastNoteNumber:nn},{merge:true});
         }
-        tx.update(ref,{transactions:[...rows,tr,prr]});});
-      showNotification('Recebimento salvo em '+payment+'.','success');document.getElementById('fPayVal').value='';
-    }catch(e){console.error(e);showNotification(e.balanceChanged ? e.message : 'Não foi possível confirmar o recebimento. Confira o extrato antes de tentar novamente.','error');}
+        tx.update(ref,update);
+        return a;
+      });
+      const msg=result?.partner?'Repasse salvo em '+payment+'. '+fSaldoLabel(result.balance)+': '+fSaldoShown(result.balance)+'.':'Recebimento salvo em '+payment+'.';
+      showNotification(msg,'success');
+      if(fCurrentClient?.id===clientId){document.getElementById('fPayVal').value='';this.previewPayment();}
+    }catch(e){console.error(e);showNotification(e.balanceChanged?e.message:'Não foi possível confirmar o recebimento. Confira o extrato antes de tentar novamente.','error');}
     finally{this.paymentBusy=false;setLoading(false);}
   },
   async deletarTransacao(id){
@@ -3999,7 +4386,7 @@ window.Fiado={
   async arquivarCiclo(){
     if(!fCurrentClient||this.mutationBusy)return;
     if(!fCurrentClient.transactions?.length){showNotification('Não há movimentações para arquivar.','warning');return;}
-    if(Math.abs(fSaldo(fCurrentClient))>0.05){showNotification('Quite o saldo antes.','warning');return;}
+    if(!fNotaQuitada(fCurrentClient)){showNotification(fCurrentClient.parceiro&&fSaldo(fCurrentClient)<0?'O crédito do parceiro permanece disponível para próximas compras.':'Quite o saldo antes.','warning');return;}
     if(!confirm('Arquivar a nota quitada? Os pagamentos continuarão nos totais das datas em que foram recebidos.'))return;
     const cid=fCurrentClient.id,signature=fTransactionSignature(fCurrentClient.transactions),note=fCurrentClient.activeNoteNumber??null;
     const cycleId=crypto.randomUUID?crypto.randomUUID():String(Date.now())+'_'+Math.random().toString(36).slice(2),at=new Date().toISOString();
@@ -4010,7 +4397,7 @@ window.Fiado={
       const current=snap.data();
       if((current.history||[]).some(h=>h.id===cycleId))return;
       if(fTransactionSignature(current.transactions)!==signature||(current.activeNoteNumber??null)!==note)throw Error('A nota recebeu alterações em outro atendimento. Confira o extrato antes de arquivar.');
-      if(Math.abs(fSaldo(current))>0.05)throw Error('A nota possui saldo pendente.');
+      if(!fNotaQuitada(current))throw Error('A nota possui saldo ou crédito pendente.');
       const cycle={id:cycleId,dataArquivamento:at,noteNumber:current.activeNoteNumber||'-',itens:current.transactions};
       tx.update(ref,{transactions:[],activeNoteNumber:null,history:[...(current.history||[]),cycle]});
     });showNotification('Nota arquivada; recebimentos preservados nos relatórios.');try{if(recibo)window.mostrarRecibo(recibo,new Date(at));}catch(e){console.warn('Recibo',e);}}
@@ -4020,7 +4407,7 @@ window.Fiado={
   async arquivarComSaldo(){
     if(!fCurrentClient||this.mutationBusy)return;
     const saldo=fSaldo(fCurrentClient);
-    if(saldo<=0.05){showNotification('O saldo está zerado. Use "Arquivar Ciclo".','info');return;}
+    if(saldo<=0.05){showNotification(saldo<0?'O crédito fica disponível no extrato para próximas compras.':'O saldo está zerado. Use "Arquivar Ciclo".','info');return;}
     const itensVisiveis=(fCurrentClient.transactions||[]).filter(t=>t.type!=='prorrogacao'&&t.source!=='carryover');
     if(!itensVisiveis.length){showNotification('Não há novos lançamentos para arquivar nesta nota.','warning');return;}
     const notaAtual=fCurrentClient.activeNoteNumber||'--';
@@ -4837,109 +5224,97 @@ else window.addEventListener('load', initializeInterface, {once:true});
 </script>
 <script>
 (function setupPWA(){
-  const bannerIcon = document.getElementById('pwa-banner-icon');
-  if (bannerIcon) bannerIcon.src = 'icons/icon-192.png';
-  if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(reg => {
-        reg.addEventListener('updatefound', () => {
-          const nw = reg.installing;
-          if (nw) nw.addEventListener('statechange', () => {
-            if (nw.state === 'installed' && navigator.serviceWorker.controller && typeof showNotification === 'function')
-              showNotification('Nova versão pronta — feche e abra o app para atualizar','info');
-          });
-        });
-      }).catch(e => console.warn('SW:', e));
-    });
+  'use strict';
+  const $=id=>document.getElementById(id);
+  const isWindows=/Windows/i.test(navigator.userAgentData?.platform||navigator.platform||navigator.userAgent||'')||/Windows/i.test(navigator.userAgent||'');
+  const isIOS=/iPhone|iPad|iPod/i.test(navigator.userAgent||'')||(/Mac/i.test(navigator.platform||'')&&(navigator.maxTouchPoints||0)>1);
+  const isMobile=isIOS||/Android|Mobile/i.test(navigator.userAgent||'');
+  const localFile=location.protocol==='file:';
+  const loopback=['localhost','127.0.0.1','[::1]'].includes(location.hostname);
+  const installOrigin=location.protocol==='https:'||(location.protocol==='http:'&&loopback);
+  const displayModes=['standalone','minimal-ui','window-controls-overlay'].map(mode=>matchMedia('(display-mode: '+mode+')'));
+  const isStandalone=()=>displayModes.some(mode=>mode.matches)||navigator.standalone===true;
+  const readStorage=key=>{try{return localStorage.getItem(key)||''}catch{return ''}};
+  const writeStorage=(key,value)=>{try{localStorage.setItem(key,value)}catch{}};
+  let deferredPrompt=null,busy=false,installedNow=false,swState=installOrigin?'loading':'unavailable';
+  const installed=()=>installedNow||isStandalone();
+  const notify=(msg,type='info')=>{if(typeof showNotification==='function')showNotification(msg,type)};
+  const bannerIcon=$('pwa-banner-icon');if(bannerIcon)bannerIcon.src='pwa-icons/agrovida-192.png';
+  function banner(show){$('pwa-install-banner')?.classList.toggle('hidden',!show);}
+  function syncStatus(){
+    const status=$('pwa-status-text'),side=$('pwaSidebarInstall'),sideLabel=$('pwaSidebarLabel'),settingsLabel=$('pwaSettingsLabel'),hint=$('pwa-ios-hint');
+    const done=installed(),label=done?'Aplicativo instalado':isWindows?'Instalar no Windows':'Instalar aplicativo';
+    if(side){side.hidden=done;side.disabled=busy;}
+    if(sideLabel)sideLabel.textContent=label;
+    if(settingsLabel)settingsLabel.textContent=busy?'Abrindo instalação…':label;
+    const settings=$('pwaSettingsInstall');if(settings)settings.disabled=busy;
+    const retry=$('pwaDialogInstall');if(retry){retry.hidden=done||!deferredPrompt||!installOrigin;retry.disabled=busy;}
+    if(hint)hint.classList.toggle('hidden',!isIOS||done||!installOrigin);
+    if(status){
+      let text='',cls='text-sm text-gray-500';
+      if(isStandalone()){text='Em uso como aplicativo instalado.';cls='text-sm text-green-700 font-semibold';}
+      else if(installedNow){text='Instalação concluída. Abra pelo ícone do AgroVida+.';cls='text-sm text-green-700 font-semibold';}
+      else if(!installOrigin){text='Abra a versão publicada em HTTPS para instalar.';cls='text-sm text-amber-700 font-semibold';}
+      else if(deferredPrompt){text=isWindows?'Pronto para instalar no Windows.':'Pronto para instalar neste dispositivo.';cls='text-sm text-green-700 font-semibold';}
+      else if(isIOS){text='Instale pelo menu Compartilhar do Safari.';}
+      else if(swState==='loading'){text='Preparando os arquivos do aplicativo. Se necessário, use o menu do navegador.';}
+      else if(swState==='error'){text='Não foi possível preparar o PWA. Confira a publicação e abra as instruções.';cls='text-sm text-amber-700';}
+      else{text='Clique para instalar ou ver as instruções do navegador.';}
+      status.textContent=text;status.className=cls;
+    }
+    if(done)banner(false);
   }
-
-  let deferredPrompt = null;
-  const isStandalone = () => window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
-  const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent) && !window.MSStream;
-
-  function showBanner() {
-    if (isStandalone()) return;
-    const b = document.getElementById('pwa-install-banner');
-    if (b) b.classList.remove('hidden');
+  function openHelp(){
+    const dialog=$('pwaInstallDialog');
+    if(!dialog)return;
+    const which=installed()?'pwaHelpInstalled':!installOrigin?'pwaHelpLocal':isIOS?'pwaHelpIOS':isMobile?'pwaHelpMobile':'pwaHelpWindows';
+    for(const id of ['pwaHelpInstalled','pwaHelpLocal','pwaHelpIOS','pwaHelpMobile','pwaHelpWindows']){const el=$(id);if(el)el.hidden=id!==which}
+    $('pwaDialogTitle').textContent=installed()?'AgroVida+ instalado':isWindows?'Instalar no Windows':'Instalar AgroVida+';
+    $('pwaDialogSubtitle').textContent=installed()?'Acesso rápido pelo ícone':!installOrigin?(localFile?'Arquivo local detectado':'Endereço sem HTTPS'):'Aplicativo com janela própria';
+    if(which==='pwaHelpLocal'){$('pwaPublishedUrl').value=readStorage('agroPwaPublishedUrl');$('pwaPublishedError').textContent='';}
+    if(!dialog.open)dialog.showModal();
   }
-  function hideBanner() {
-    const b = document.getElementById('pwa-install-banner');
-    if (b) b.classList.add('hidden');
-  }
-
-  window.addEventListener('beforeinstallprompt', e => {
-    e.preventDefault();
-    deferredPrompt = e;
-    showBanner();
-  });
-
-  window.addEventListener('appinstalled', () => {
-    deferredPrompt = null;
-    hideBanner();
-    if (typeof showNotification === 'function') showNotification('App instalado com sucesso! 🎉','success');
-  });
-
-  window.pwaInstall = async () => {
-    if (deferredPrompt) {
-      deferredPrompt.prompt();
-      const { outcome } = await deferredPrompt.userChoice;
-      deferredPrompt = null;
-      if (outcome === 'accepted') hideBanner();
-      return;
-    }
-    if (isStandalone()) {
-      alert('✅ O AgroVida+ já está instalado! Você pode abri-lo pela tela inicial.');
-      return;
-    }
-    if (isIOS) {
-      alert('📱 Para instalar no iPhone/iPad:\\n\\n1. Toque no ícone Compartilhar (□↑) do Safari.\\n2. Role a lista e toque em "Adicionar à Tela de Início".\\n3. Toque em "Adicionar" no canto superior direito.');
-      return;
-    }
-    alert('📲 Para instalar o AgroVida+:\\n\\n• Chrome (Android): toque no menu ⋮ → "Instalar aplicativo" ou "Adicionar à tela inicial".\\n• Chrome (Desktop): clique no ícone ⊕ na barra de endereço.\\n• Edge: menu ⋯ → "Aplicativos" → "Instalar este site como aplicativo".\\n\\n⚠️ Se não aparecer, o site precisa estar em HTTPS.');
+  window.pwaCloseHelp=()=>{if($('pwaInstallDialog')?.open)$('pwaInstallDialog').close()};
+  window.pwaOpenPublished=event=>{
+    event.preventDefault();const value=$('pwaPublishedUrl').value.trim(),err=$('pwaPublishedError');
+    let url;try{url=new URL(value);if(url.protocol!=='https:'||!url.hostname||url.username||url.password)throw Error();}catch{err.textContent='Informe o endereço completo do AgroVida+ começando com https://.';return}
+    // Opens the user-supplied address only; never transmits local data.
+    writeStorage('agroPwaPublishedUrl',url.href);
+    location.assign(url.href);
   };
-
-  window.pwaDismissBanner = () => {
-    hideBanner();
-    try { localStorage.setItem('pwaBannerDismissed', Date.now().toString()); } catch(e){}
-  };
-
-  window.addEventListener('load', () => {
-    setTimeout(() => {
-      if (isStandalone()) return;
-      const dismissedAt = parseInt(localStorage.getItem('pwaBannerDismissed')||'0');
-      const days = (Date.now() - dismissedAt) / 86400000;
-      if (isIOS && days > 7) showBanner();
-    }, 5000);
+  window.updatePwaStatus=syncStatus;
+  window.pwaDismissBanner=()=>{banner(false);writeStorage('pwaBannerDismissed',String(Date.now()));};
+  window.addEventListener('beforeinstallprompt',event=>{
+    event.preventDefault();deferredPrompt=event;syncStatus();
+    const dismissed=Number(readStorage('pwaBannerDismissed'))||0;
+    if(!installed()&&Date.now()-dismissed>7*86400000){$('pwaBannerTitle').textContent=isWindows?'Instalar AgroVida+ no Windows':'Instalar AgroVida+';banner(true);}
   });
-
-  window.updatePwaStatus = () => {
-    const el = document.getElementById('pwa-status-text');
-    const hint = document.getElementById('pwa-ios-hint');
-    if (!el) return;
-    if (isStandalone()) {
-      el.innerHTML = '✅ <b>App instalado</b> — você está usando a versão instalada.';
-      el.className = 'text-sm text-green-700 font-semibold';
-      if (hint) hint.classList.add('hidden');
-      return;
-    }
-    if (deferredPrompt) {
-      el.innerHTML = '🚀 <b>Pronto para instalar!</b> Clique em "Instalar Aplicativo".';
-      el.className = 'text-sm text-green-700 font-semibold';
-      if (hint) hint.classList.add('hidden');
-      return;
-    }
-    if (isIOS) {
-      el.innerHTML = '📱 Disponível para iPhone/iPad — siga as instruções abaixo.';
-      el.className = 'text-sm text-amber-700 font-semibold';
-      if (hint) hint.classList.remove('hidden');
-      return;
-    }
-    el.innerHTML = 'ℹ️ Use o menu do navegador para instalar (Chrome: ⋮ → Instalar aplicativo).';
-    el.className = 'text-sm text-gray-500';
-    if (hint) hint.classList.add('hidden');
+  window.addEventListener('appinstalled',()=>{installedNow=true;deferredPrompt=null;busy=false;window.pwaCloseHelp();banner(false);syncStatus();notify('AgroVida+ instalado. Abra pelo ícone do aplicativo.','success');});
+  window.pwaInstall=async()=>{
+    if(busy)return;
+    if(installed()||!installOrigin||!deferredPrompt){openHelp();return;}
+    const prompt=deferredPrompt;deferredPrompt=null;busy=true;window.pwaCloseHelp();syncStatus();
+    try{
+      // Must be called directly during the user's click (no network or timer first).
+      await prompt.prompt();
+      const choice=await prompt.userChoice;
+      if(choice?.outcome==='accepted'){banner(false);notify('Instalação solicitada. Confira o ícone do AgroVida+ no dispositivo.','info');}
+      else{banner(false);notify('Instalação cancelada. Você pode tentar pelo menu do navegador.','info');}
+    }catch(e){console.warn('Instalação PWA:',e);openHelp();}
+    finally{busy=false;syncStatus();}
   };
-
-  
+  for(const mode of displayModes){if(mode.addEventListener)mode.addEventListener('change',syncStatus);else mode.addListener?.(syncStatus);}
+  if(installOrigin&&'serviceWorker' in navigator){
+    navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(reg=>{
+      swState='registered';syncStatus();
+      reg.addEventListener('updatefound',()=>{
+        const nw=reg.installing;
+        if(nw)nw.addEventListener('statechange',()=>{if(nw.state==='installed'&&navigator.serviceWorker.controller)notify('Nova versão pronta — feche e abra o aplicativo para atualizar.','info');});
+      });
+      navigator.serviceWorker.ready.then(()=>{swState='ready';syncStatus();}).catch(()=>{});
+    }).catch(e=>{swState='error';syncStatus();console.warn('SW:',e)});
+  }else{swState='unavailable';}
+  syncStatus();
 })();
 </script>
 <script>document.addEventListener('DOMContentLoaded',()=>{const c=document.getElementById('exigirSenhaChk');if(c)c.checked=localStorage.getItem('exigirSenhaAgro')==='1';try{window.updatePwaStatus&&window.updatePwaStatus();}catch(e){}});</script>

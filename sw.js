@@ -1,15 +1,16 @@
-const CACHE = 'agrovida-v10.0.3';
+const CACHE = 'agrovida-v10.0.7-soft';
 const base = self.registration.scope;
 const app = new URL('index.html', base).href;
 const cdns = new Set(['cdnjs.cloudflare.com','cdn.jsdelivr.net','cdn.sheetjs.com','www.gstatic.com','fonts.googleapis.com','fonts.gstatic.com']);
-const staticPaths = ['manifest.json','logo.png','icons/icon-192.png','icons/icon-512.png','icons/icon-maskable-512.png','icons/apple-touch-icon.png'];
+const installPaths = ['manifest.json','pwa-icons/agrovida-192.png','pwa-icons/agrovida-512.png','pwa-icons/agrovida-maskable-512.png'];
+const staticPaths = [...installPaths,'logo.png','icons/icon-192.png','icons/icon-512.png','icons/icon-maskable-512.png','icons/apple-touch-icon.png'];
 const files = new Set(staticPaths.map(path => new URL(path,base).href));
 
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE);
-    await cache.addAll([app,new URL('manifest.json',base).href].map(url => new Request(url,{cache:'reload'})));
-    const optional = staticPaths.slice(1).map(path => new URL(path,base).href);
+    await cache.addAll([app,...installPaths.map(path=>new URL(path,base).href)].map(url => new Request(url,{cache:'reload'})));
+    const optional = staticPaths.filter(path=>!installPaths.includes(path)).map(path => new URL(path,base).href);
     for (const module of ['firebase-app','firebase-firestore']) {
       optional.push('https://www.gstatic.com/firebasejs/10.7.1/' + module + '.js');
     }
